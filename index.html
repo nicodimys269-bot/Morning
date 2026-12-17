@@ -3,196 +3,383 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arena of Legends</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101014;color:#eee;
- font-family:Arial,sans-serif;
-}
-header{
- padding:25px 15px;text-align:center;
- background:linear-gradient(135deg,#251b32,#111);
- border-bottom:1px solid #76532e;
-}
-h1{color:#e5b66b;letter-spacing:3px;margin:5px}
-header p{color:#aaa}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:15px}
-button{
- background:#302438;color:#f2d6a0;border:1px solid #795d3c;
- padding:12px 17px;border-radius:7px;cursor:pointer;
-}
-button:hover{background:#57402d}
-main{max-width:850px;margin:auto;padding:15px}
-.panel{
- background:#1b1a20;border:1px solid #40313d;
- border-radius:12px;padding:20px;margin-bottom:18px;
-}
-h2{color:#d9ad70}
-label{display:block;margin:14px 0 6px;color:#c9b9a5}
-input,select{
- width:100%;padding:12px;background:#111116;
- color:white;border:1px solid #554454;border-radius:6px;
-}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:#25232b;padding:12px;border-radius:7px}
-.stat button{padding:5px 10px;margin:5px}
-.value{font-size:19px;color:#e5b66b}
-.hero{
- background:#25212a;padding:15px;margin:10px 0;
- border-left:3px solid #c29351;border-radius:5px;
-}
-.hidden{display:none}
-.small{color:#aaa;font-size:13px}
+body{margin:0;background:#101016;color:#eee;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:linear-gradient(130deg,#302039,#111);border-bottom:1px solid #80613c}
+h1{color:#e7bc79;letter-spacing:3px}
+header p,.muted{color:#aaa}
+nav{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:13px;background:#17151d}
+button{background:#302538;color:#f2d6a0;border:1px solid #76583c;border-radius:7px;padding:11px;cursor:pointer}
+button:hover{background:#59402f}
+button:disabled{opacity:.35;cursor:not-allowed}
+main{max-width:950px;margin:auto;padding:14px}
+section{display:none}
+section.active{display:block}
+.panel{background:#1c1a22;border:1px solid #403342;border-radius:12px;padding:17px;margin-bottom:15px}
+h2,h3{color:#e3b777}
+label{display:block;margin:13px 0 6px;color:#cbb99f}
+input,select{width:100%;padding:11px;background:#111116;color:white;border:1px solid #59485b;border-radius:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#292630;padding:10px;border-radius:7px}
+.stat button{padding:5px 10px}
+.hero{background:#29242e;border-left:3px solid #bd9254;padding:13px;margin:10px 0;border-radius:6px}
+.tag{display:inline-block;padding:5px 8px;border-radius:5px;background:#39313d;color:#e6c48e;font-size:12px;margin:3px}
+.common{color:#bbb}.uncommon{color:#65cf8b}.rare{color:#68b9ff}.epic{color:#c38aff}.legendary{color:#ffcb58}
+.big{font-size:25px;color:#e7bc79}
+.bar{height:10px;background:#39333d;border-radius:10px;overflow:hidden;margin:7px 0}
+.bar span{display:block;height:100%;background:#bd824b}
+.map{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+.tile{aspect-ratio:1;background:#343c30;border:1px solid #59604a;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.tile.wall{background:#4b4140}.tile.water{background:#253d55}.tile.player{background:#77502c}.tile.enemy{background:#672f38}.tile.pawn{background:#365b55}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
+.small{font-size:12px;color:#aaa}
+.log{height:110px;overflow:auto;background:#111;padding:10px;border-radius:6px;font-size:13px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>ARENA OF LEGENDS</h1>
-<p>Создай легенду. Испытай свою силу.</p>
+<p>Создай легенду. Заслужи силу. Завоюй арену.</p>
+<div>Золото: <b id="gold">100</b> 🪙</div>
 </header>
 
 <nav>
 <button onclick="show('home')">Главная</button>
 <button onclick="show('create')">Создать бойца</button>
-<button onclick="show('collection')">Мои бойцы</button>
+<button onclick="show('collection')">Коллекция</button>
+<button onclick="show('trials')">Испытания</button>
+<button onclick="show('shop')">Магазин</button>
 <button onclick="show('arena')">Арена</button>
 </nav>
 
 <main>
-<section id="home" class="panel">
-<h2>Добро пожаловать на арену</h2>
-<p>Здесь рождаются легенды. Создай собственного бойца, выбери его школу магии и подготовься к сражениям.</p>
-<button onclick="show('create')">Создать персонажа</button>
+<section id="home" class="active panel">
+<h2>Добро пожаловать</h2>
+<p>Создавай бойцов, проходи испытания, заслуживай архетипы и собирай отряд помощников.</p>
+<div class="grid2">
+<div class="hero"><h3>Испытания</h3><p>Докажи своё мастерство и получи архетип.</p><button onclick="show('trials')">Начать</button></div>
+<div class="hero"><h3>Арена</h3><p>Командуй бойцами и используй тактику.</p><button onclick="show('arena')">В бой</button></div>
+</div>
+<p class="small">Прогресс хранится в браузере этого устройства.</p>
 </section>
 
-<section id="create" class="panel hidden">
+<section id="create" class="panel">
 <h2>Создание бойца</h2>
-
-<label>Имя персонажа</label>
-<input id="name" placeholder="Например, Азраэль">
-
+<label>Имя</label>
+<input id="name" placeholder="Имя героя">
 <label>Школа магии</label>
 <select id="school">
-<option>Огонь</option>
-<option>Лёд</option>
-<option>Тень</option>
-<option>Молния</option>
-<option>Природа</option>
-<option>Свет</option>
+<option>Огонь</option><option>Лёд</option><option>Тень</option>
+<option>Молния</option><option>Свет</option><option>Природа</option>
 </select>
-
-<label>Архетип</label>
-<select id="class">
-<option>Воин</option>
-<option>Маг</option>
-<option>Убийца</option>
-<option>Защитник</option>
-<option>Гибрид</option>
-</select>
-
-<h2>Характеристики</h2>
-<p>Очки для распределения: <b id="points">20</b></p>
-
-<div class="stats" id="stats"></div>
-
-<label>Способность персонажа</label>
-<select id="ability">
-<option>Огненный удар</option>
-<option>Ледяная стрела</option>
-<option>Теневой скачок</option>
-<option>Грозовой разряд</option>
-<option>Природное восстановление</option>
-<option>Световой щит</option>
-</select>
-
-<button onclick="createHero()">Сохранить бойца</button>
+<label>Распредели 20 очков</label>
+<div class="small">Архетип пока не выбирается: его нужно заслужить в испытаниях.</div>
+<p>Осталось: <b id="points">20</b></p>
+<div id="stats" class="grid2"></div>
+<br>
+<button onclick="createHero()">Создать бойца</button>
 </section>
 
-<section id="collection" class="panel hidden">
-<h2>Мои бойцы</h2>
-<div id="heroes">Пока здесь никого нет.</div>
+<section id="collection" class="panel">
+<h2>Коллекция бойцов</h2>
+<div id="heroes"></div>
 </section>
 
-<section id="arena" class="panel hidden">
-<h2>Арена</h2>
-<p>Скоро здесь появятся сражения между созданными бойцами.</p>
+<section id="trials" class="panel">
+<h2>Испытания архетипов</h2>
+<p>Архетип присваивается за прохождение. Качество зависит от сложности и выбранного стиля.</p>
+<label>Выбери бойца</label>
+<select id="trialHero"></select>
+<label>Испытание</label>
+<select id="trialType">
+<option value="warrior">Испытание силы — Воин</option>
+<option value="mage">Испытание магии — Маг</option>
+<option value="assassin">Испытание скрытности — Убийца</option>
+<option value="guardian">Испытание стойкости — Защитник</option>
+<option value="hybrid">Испытание равновесия — Гибрид</option>
+</select>
+<label>Сложность</label>
+<select id="difficulty">
+<option value="1">Обычная — начальное испытание</option>
+<option value="2">Сложная — опытные противники</option>
+<option value="3">Элитная — сильные противники</option>
+<option value="4">Кошмарная — почти невозможное испытание</option>
+</select>
+<label>Твой стиль прохождения</label>
+<select id="approach">
+<option value="power">Агрессивный — сила и атака</option>
+<option value="magic">Магический — способности и заклинания</option>
+<option value="tactical">Тактический — расчёт и позиционирование</option>
+<option value="defense">Оборонительный — стойкость и защита</option>
+<option value="stealth">Скрытный — хитрость и обход</option>
+</select>
+<button onclick="runTrial()">Пройти испытание</button>
+<div id="trialResult"></div>
+</section>
+
+<section id="shop" class="panel">
+<h2>Лавка свитков</h2>
+<p>Свитки помогают противостоять определённым противникам. Они расходуются при применении.</p>
+<div id="scrolls"></div>
+</section>
+
+<section id="arena" class="panel">
+<h2>Тактическая арена</h2>
+<p class="muted">Командуй магом, перемещайся по карте и используй помощника.</p>
+<label>Твой боец</label>
+<select id="arenaHero" onchange="startBattle()"></select>
+<div class="hero">
+<div class="grid2">
+<div>Твой боец: <b id="playerHP">100</b> HP</div>
+<div>Противник: <b id="enemyHP">100</b> HP</div>
+</div>
+<div class="bar"><span id="playerBar" style="width:100%"></span></div>
+<div class="bar"><span id="enemyBar" style="width:100%"></span></div>
+<div class="small" id="battleStatus">Подготовься к бою.</div>
+</div>
+<div id="map" class="map"></div>
+<div class="small">🧙 Ты · 🛡️ Пешка · 👤 Противник · 🪨 Камни · 🌊 Вода</div>
+<h3>Команды</h3>
+<div class="actions">
+<button onclick="movePlayer(-1,0)">←</button>
+<button onclick="movePlayer(0,-1)">↑</button>
+<button onclick="movePlayer(0,1)">↓</button>
+<button onclick="movePlayer(1,0)">→</button>
+</div>
+<div class="actions" style="margin-top:9px">
+<button id="fireBtn" onclick="castSpell()">Огненная атака</button>
+<button id="lightBtn" onclick="useScroll()">Свиток света</button>
+<button id="pawnBtn" onclick="pawnCommand()">Пешка: прикрыть</button>
+<button onclick="startBattle()">Новый бой</button>
+</div>
+<p class="small" id="cooldowns"></p>
+<div class="log" id="battleLog">Арена готова.</div>
 </section>
 </main>
 
 <script>
-let stats={Сила:0,Защита:0,Скорость:0,Магия:0};
-let points=20;
-
-function show(id){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- if(id==='collection')renderHeroes();
+const STORE='arenaLegendsV2';
+let data=JSON.parse(localStorage.getItem(STORE)||'null')||{
+ gold:100,heroes:JSON.parse(localStorage.getItem('heroes')||'[]'),scrolls:{light:1}
+};
+data.heroes=data.heroes.map(h=>({
+ id:h.id||Date.now()+Math.random(),
+ name:h.name||'Боец',school:h.school||'Огонь',
+ stats:h.stats||{Сила:5,Защита:5,Скорость:5,Магия:5},
+ archetype:h.archetype||h.role||null,
+ quality:h.quality||'Обычный',
+ level:h.level||1,
+ skills:h.skills||[]
+}));
+let stats={Сила:0,Защита:0,Скорость:0,Магия:0},points=20;
+let battle={},cool={move:0,spell:0,scroll:0,pawn:0},clock=null;
+const quality=['Обычный','Необычный','Редкий','Эпический','Легендарный'];
+const qclass={'Обычный':'common','Необычный':'uncommon','Редкий':'rare','Эпический':'epic','Легендарный':'legendary'};
+const archetypes={warrior:'Воин',mage:'Маг',assassin:'Убийца',guardian:'Защитник',hybrid:'Гибрид'};
+const scrollItems=[
+ {id:'light',name:'Свиток света',desc:'Раскрывает скрытых противников.',price:25},
+ {id:'cleanse',name:'Свиток очищения',desc:'Снимает отрицательный эффект.',price:30},
+ {id:'ice',name:'Ледяная печать',desc:'Замедляет противника.',price:35}
+];
+function save(){
+ localStorage.setItem(STORE,JSON.stringify(data));
+ localStorage.setItem('heroes',JSON.stringify(data.heroes));
+ document.getElementById('gold').textContent=data.gold;
 }
-
+function show(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ if(id==='collection')renderHeroes();
+ if(id==='trials'||id==='arena')fillHeroSelects();
+ if(id==='shop')renderShop();
+}
 function renderStats(){
  document.getElementById('points').textContent=points;
- document.getElementById('stats').innerHTML=
- Object.keys(stats).map(k=>`
- <div class="stat">
- <b>${k}</b><br>
+ document.getElementById('stats').innerHTML=Object.keys(stats).map(k=>
+ `<div class="stat"><b>${k}</b><br>
  <button onclick="changeStat('${k}',-1)">−</button>
- <span class="value">${stats[k]}</span>
- <button onclick="changeStat('${k}',1)">+</button>
- </div>`).join('');
+ <b>${stats[k]}</b>
+ <button onclick="changeStat('${k}',1)">+</button></div>`).join('');
 }
-
 function changeStat(k,n){
  if(n>0&&points>0){stats[k]++;points--}
  if(n<0&&stats[k]>0){stats[k]--;points++}
  renderStats();
 }
-
 function createHero(){
  let name=document.getElementById('name').value.trim();
- if(!name){alert('Введи имя персонажа');return}
- if(points>0){alert('Распредели все 20 очков');return}
- let heroes=JSON.parse(localStorage.getItem('heroes')||'[]');
- heroes.push({
- name,
- school:document.getElementById('school').value,
- role:document.getElementById('class').value,
- ability:document.getElementById('ability').value,
- stats:{...stats}
+ if(!name)return alert('Введи имя бойца.');
+ if(points!==0)return alert('Распредели все 20 очков.');
+ data.heroes.push({
+ id:Date.now(),name,school:document.getElementById('school').value,
+ stats:{...stats},archetype:null,quality:'Не получен',level:1,skills:[]
  });
- localStorage.setItem('heroes',JSON.stringify(heroes));
- alert('Боец создан!');
+ save();alert('Боец создан! Теперь пройди испытание.');
  document.getElementById('name').value='';
- stats={Сила:0,Защита:0,Скорость:0,Магия:0};
- points=20;
- renderStats();
- show('collection');
+ stats={Сила:0,Защита:0,Скорость:0,Магия:0};points=20;renderStats();
+ show('trials');
 }
-
 function renderHeroes(){
- let heroes=JSON.parse(localStorage.getItem('heroes')||'[]');
- document.getElementById('heroes').innerHTML=heroes.length?
- heroes.map(h=>`
+ let el=document.getElementById('heroes');
+ if(!data.heroes.length){el.innerHTML='Пока нет бойцов.';return}
+ el.innerHTML=data.heroes.map(h=>`
  <div class="hero">
- <h3>${escapeHTML(h.name)}</h3>
- <p>${escapeHTML(h.school)} · ${escapeHTML(h.role)}</p>
- <p>Способность: ${escapeHTML(h.ability)}</p>
- <p>Сила: ${h.stats.Сила} | Защита: ${h.stats.Защита}<br>
- Скорость: ${h.stats.Скорость} | Магия: ${h.stats.Магия}</p>
- </div>`).join(''):
- 'Пока здесь никого нет.';
+ <h3>${esc(h.name)}</h3>
+ <span class="tag">${esc(h.school)}</span>
+ <span class="tag">${esc(h.archetype||'Архетип не получен')}</span>
+ <span class="tag ${qclass[h.quality]||''}">${esc(h.quality)}</span>
+ <p>Уровень: ${h.level}</p>
+ <p>Сила ${h.stats.Сила} · Защита ${h.stats.Защита} · Скорость ${h.stats.Скорость} · Магия ${h.stats.Магия}</p>
+ </div>`).join('');
 }
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
- }[c]));
+function fillHeroSelects(){
+ ['trialHero','arenaHero'].forEach(id=>{
+ let s=document.getElementById(id),old=s.value;
+ s.innerHTML=data.heroes.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('');
+ if(data.heroes.some(h=>String(h.id)===old))s.value=old;
+ });
 }
-
-renderStats();
+function runTrial(){
+ let h=data.heroes.find(x=>String(x.id)===document.getElementById('trialHero').value);
+ if(!h)return alert('Сначала создай бойца.');
+ let type=document.getElementById('trialType').value;
+ let diff=Number(document.getElementById('difficulty').value);
+ let approach=document.getElementById('approach').value;
+ let matching={warrior:'power',mage:'magic',assassin:'stealth',guardian:'defense',hybrid:'tactical'};
+ let score=diff+(approach===matching[type]?1:0);
+ let result=score>=5?'Легендарный':score>=4?'Эпический':score>=3?'Редкий':score>=2?'Необычный':'Обычный';
+ let archetype=archetypes[type];
+ let old=quality.indexOf(h.quality);
+ let fresh=quality.indexOf(result);
+ if(h.archetype===archetype&&old>=fresh){
+  document.getElementById('trialResult').innerHTML='<div class="hero">Ты уже имеешь этот архетип такого или более высокого качества.</div>';
+  return;
+ }
+ h.archetype=archetype;h.quality=result;h.level++;
+ h.skills=[];
+ save();
+ document.getElementById('trialResult').innerHTML=
+ `<div class="hero"><h3>Испытание пройдено!</h3>
+ <p>Получен архетип: <b>${archetype}</b></p>
+ <p class="${qclass[result]} big">${result}</p>
+ <p>Сложность: ${diff}/4 · Стиль: ${approach}</p>
+ <p>Уровень бойца повышен.</p></div>`;
+}
+function renderShop(){
+ document.getElementById('scrolls').innerHTML=scrollItems.map(s=>`
+ <div class="hero"><h3>${s.name}</h3><p>${s.desc}</p>
+ <p>В наличии: ${data.scrolls[s.id]||0} · Цена: ${s.price} золота</p>
+ <button onclick="buyScroll('${s.id}')">Купить</button></div>`).join('');
+}
+function buyScroll(id){
+ let s=scrollItems.find(x=>x.id===id);
+ if(data.gold<s.price)return alert('Недостаточно золота.');
+ data.gold-=s.price;data.scrolls[id]=(data.scrolls[id]||0)+1;
+ save();renderShop();
+}
+function log(t){
+ let e=document.getElementById('battleLog');
+ e.innerHTML=t+'<br>'+e.innerHTML;
+}
+function startBattle(){
+ if(clock)clearInterval(clock);
+ let h=data.heroes.find(x=>String(x.id)===document.getElementById('arenaHero').value)||data.heroes[0];
+ if(!h){document.getElementById('battleStatus').textContent='Сначала создай бойца.';return}
+ battle={hero:h,hp:100+(h.stats.Защита||0)*3,enemy:100,px:0,py:2,ex:6,ey:2,ax:1,ay:3,turn:0,won:false,over:false,shield:0,hidden:false};
+ cool={move:0,spell:0,scroll:0,pawn:0};
+ document.getElementById('battleLog').innerHTML='Бой начался! Отдавай команды.';
+ renderMap();updateBattle();
+ clock=setInterval(tick,500);
+}
+function renderMap(){
+ let html='';
+ for(let y=0;y<5;y++)for(let x=0;x<7;x++){
+ let cls='',symbol='·';
+ if((x===3&&y===1)||(x===3&&y===3)){cls='wall';symbol='🪨'}
+ else if(x===2&&y===4){cls='water';symbol='🌊'}
+ else if(x===battle.px&&y===battle.py){cls='player';symbol='🧙'}
+ else if(x===battle.ex&&y===battle.ey){cls='enemy';symbol=battle.hidden?'❔':'👤'}
+ else if(x===battle.ax&&y===battle.ay){cls='pawn';symbol='🛡️'}
+ html+=`<div class="tile ${cls}">${symbol}</div>`;
+ }
+ document.getElementById('map').innerHTML=html;
+}
+function updateBattle(){
+ if(!battle.hero)return;
+ document.getElementById('playerHP').textContent=Math.max(0,battle.hp);
+ document.getElementById('enemyHP').textContent=Math.max(0,battle.enemy);
+ document.getElementById('playerBar').style.width=Math.max(0,battle.hp)+'%';
+ document.getElementById('enemyBar').style.width=Math.max(0,battle.enemy)+'%';
+ document.getElementById('battleStatus').textContent=battle.over?'Бой завершён.':battle.hidden?'Противник скрыт! Используй свиток света.':'Командуй своим бойцом.';
+ document.getElementById('cooldowns').textContent=
+ `Атака: ${Math.ceil(cool.spell/2)} сек. · Перемещение: ${Math.ceil(cool.move/2)} сек. · Свиток: ${Math.ceil(cool.scroll/2)} сек. · Пешка: ${Math.ceil(cool.pawn/2)} сек.`;
+ ['fireBtn','lightBtn','pawnBtn'].forEach((id,i)=>{
+ let key=['spell','scroll','pawn'][i];
+ document.getElementById(id).disabled=battle.over||cool[key]>0;
+ });
+ renderMap();
+}
+function tick(){
+ if(battle.over)return;
+ Object.keys(cool).forEach(k=>cool[k]=Math.max(0,cool[k]-0.5));
+ battle.turn++;
+ if(battle.turn%4===0){
+  if(battle.hidden){log('Теневик скрывается.');}
+  else{
+   let damage=battle.shield>0?3:9;
+   if(battle.shield>0)battle.shield--;
+   battle.hp-=damage;log('Противник атакует: -'+damage+' HP.');
+  }
+ }
+ if(battle.turn%8===0&&battle.enemy>0){
+  battle.hidden=true;log('Противник растворился в тени!');
+ }
+ if(battle.hp<=0){battle.over=true;log('Поражение. Попробуй другую тактику.');}
+ if(battle.enemy<=0){
+  battle.over=true;data.gold+=20;save();log('Победа! Получено 20 золота.');
+ }
+ updateBattle();
+}
+function movePlayer(dx,dy){
+ if(!battle.hero||battle.over)return;
+ if(cool.move>0)return;
+ let x=battle.px+dx,y=battle.py+dy;
+ if(x<0||x>6||y<0||y>4)return;
+ if((x===3&&(y===1||y===3))||(x===2&&y===4))return;
+ if(x===battle.ex&&y===battle.ey)return;
+ battle.px=x;battle.py=y;cool.move=1.5;log('Боец переместился.');
+ updateBattle();
+}
+function castSpell(){
+ if(!battle.hero||battle.over||cool.spell>0)return;
+ let distance=Math.abs(battle.px-battle.ex)+Math.abs(battle.py-battle.ey);
+ if(distance>4)return alert('Противник слишком далеко.');
+ if(battle.hidden)return alert('Теневик скрыт. Нужен свиток света.');
+ battle.enemy-=25+(battle.hero.stats.Магия||0)*2;
+ cool.spell=8;log('Магическая атака нанесла урон!');
+ if(battle.enemy<=0){battle.enemy=0;battle.over=true;data.gold+=20;save();log('Победа! +20 золота.');}
+ updateBattle();
+}
+function useScroll(){
+ if(!battle.hero||battle.over||cool.scroll>0)return;
+ if((data.scrolls.light||0)<1)return alert('Нет свитка света. Купи его в магазине.');
+ data.scrolls.light--;battle.hidden=false;cool.scroll=10;
+ log('Свиток света раскрыл противника!');
+ save();updateBattle();
+}
+function pawnCommand(){
+ if(!battle.hero||battle.over||cool.pawn>0)return;
+ battle.shield=4;cool.pawn=12;
+ log('Пешка прикрывает бойца. Следующие атаки ослаблены.');
+ updateBattle();
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+renderStats();save();fillHeroSelects();renderShop();
 </script>
 </body>
 </html>
