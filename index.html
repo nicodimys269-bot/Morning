@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arena of Legends</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101014;color:#eee;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px 15px;text-align:center;
+ background:linear-gradient(135deg,#251b32,#111);
+ border-bottom:1px solid #76532e;
+}
+h1{color:#e5b66b;letter-spacing:3px;margin:5px}
+header p{color:#aaa}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:15px}
+button{
+ background:#302438;color:#f2d6a0;border:1px solid #795d3c;
+ padding:12px 17px;border-radius:7px;cursor:pointer;
+}
+button:hover{background:#57402d}
+main{max-width:850px;margin:auto;padding:15px}
+.panel{
+ background:#1b1a20;border:1px solid #40313d;
+ border-radius:12px;padding:20px;margin-bottom:18px;
+}
+h2{color:#d9ad70}
+label{display:block;margin:14px 0 6px;color:#c9b9a5}
+input,select{
+ width:100%;padding:12px;background:#111116;
+ color:white;border:1px solid #554454;border-radius:6px;
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#25232b;padding:12px;border-radius:7px}
+.stat button{padding:5px 10px;margin:5px}
+.value{font-size:19px;color:#e5b66b}
+.hero{
+ background:#25212a;padding:15px;margin:10px 0;
+ border-left:3px solid #c29351;border-radius:5px;
+}
+.hidden{display:none}
+.small{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ARENA OF LEGENDS</h1>
+<p>Создай легенду. Испытай свою силу.</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Главная</button>
+<button onclick="show('create')">Создать бойца</button>
+<button onclick="show('collection')">Мои бойцы</button>
+<button onclick="show('arena')">Арена</button>
+</nav>
+
+<main>
+<section id="home" class="panel">
+<h2>Добро пожаловать на арену</h2>
+<p>Здесь рождаются легенды. Создай собственного бойца, выбери его школу магии и подготовься к сражениям.</p>
+<button onclick="show('create')">Создать персонажа</button>
+</section>
+
+<section id="create" class="panel hidden">
+<h2>Создание бойца</h2>
+
+<label>Имя персонажа</label>
+<input id="name" placeholder="Например, Азраэль">
+
+<label>Школа магии</label>
+<select id="school">
+<option>Огонь</option>
+<option>Лёд</option>
+<option>Тень</option>
+<option>Молния</option>
+<option>Природа</option>
+<option>Свет</option>
+</select>
+
+<label>Архетип</label>
+<select id="class">
+<option>Воин</option>
+<option>Маг</option>
+<option>Убийца</option>
+<option>Защитник</option>
+<option>Гибрид</option>
+</select>
+
+<h2>Характеристики</h2>
+<p>Очки для распределения: <b id="points">20</b></p>
+
+<div class="stats" id="stats"></div>
+
+<label>Способность персонажа</label>
+<select id="ability">
+<option>Огненный удар</option>
+<option>Ледяная стрела</option>
+<option>Теневой скачок</option>
+<option>Грозовой разряд</option>
+<option>Природное восстановление</option>
+<option>Световой щит</option>
+</select>
+
+<button onclick="createHero()">Сохранить бойца</button>
+</section>
+
+<section id="collection" class="panel hidden">
+<h2>Мои бойцы</h2>
+<div id="heroes">Пока здесь никого нет.</div>
+</section>
+
+<section id="arena" class="panel hidden">
+<h2>Арена</h2>
+<p>Скоро здесь появятся сражения между созданными бойцами.</p>
+</section>
+</main>
+
+<script>
+let stats={Сила:0,Защита:0,Скорость:0,Магия:0};
+let points=20;
+
+function show(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='collection')renderHeroes();
+}
+
+function renderStats(){
+ document.getElementById('points').textContent=points;
+ document.getElementById('stats').innerHTML=
+ Object.keys(stats).map(k=>`
+ <div class="stat">
+ <b>${k}</b><br>
+ <button onclick="changeStat('${k}',-1)">−</button>
+ <span class="value">${stats[k]}</span>
+ <button onclick="changeStat('${k}',1)">+</button>
+ </div>`).join('');
+}
+
+function changeStat(k,n){
+ if(n>0&&points>0){stats[k]++;points--}
+ if(n<0&&stats[k]>0){stats[k]--;points++}
+ renderStats();
+}
+
+function createHero(){
+ let name=document.getElementById('name').value.trim();
+ if(!name){alert('Введи имя персонажа');return}
+ if(points>0){alert('Распредели все 20 очков');return}
+ let heroes=JSON.parse(localStorage.getItem('heroes')||'[]');
+ heroes.push({
+ name,
+ school:document.getElementById('school').value,
+ role:document.getElementById('class').value,
+ ability:document.getElementById('ability').value,
+ stats:{...stats}
+ });
+ localStorage.setItem('heroes',JSON.stringify(heroes));
+ alert('Боец создан!');
+ document.getElementById('name').value='';
+ stats={Сила:0,Защита:0,Скорость:0,Магия:0};
+ points=20;
+ renderStats();
+ show('collection');
+}
+
+function renderHeroes(){
+ let heroes=JSON.parse(localStorage.getItem('heroes')||'[]');
+ document.getElementById('heroes').innerHTML=heroes.length?
+ heroes.map(h=>`
+ <div class="hero">
+ <h3>${escapeHTML(h.name)}</h3>
+ <p>${escapeHTML(h.school)} · ${escapeHTML(h.role)}</p>
+ <p>Способность: ${escapeHTML(h.ability)}</p>
+ <p>Сила: ${h.stats.Сила} | Защита: ${h.stats.Защита}<br>
+ Скорость: ${h.stats.Скорость} | Магия: ${h.stats.Магия}</p>
+ </div>`).join(''):
+ 'Пока здесь никого нет.';
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+renderStats();
+</script>
+</body>
+</html>
