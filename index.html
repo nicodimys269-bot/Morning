@@ -3,379 +3,563 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arena of Legends</title>
 <style>
+:root {
+  --bg:#10131d;--panel:#1b2130;--panel2:#252e40;
+  --gold:#e8bd68;--text:#e9edf5;--muted:#9ca8ba;
+  --red:#e66b70;--green:#6ed19b;--blue:#72a9ed;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:#eee;font-family:Arial,sans-serif}
-header{padding:20px;text-align:center;background:#191f2e;border-bottom:1px solid #39445b}
-h1{color:#e6bd70;margin:0}
-h2{color:#e6bd70;font-size:20px}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px;background:#171c29;position:sticky;top:0;z-index:5}
-button{background:#b78a43;color:#17120b;border:0;border-radius:8px;padding:11px 14px;font-weight:bold;cursor:pointer}
-button:hover{filter:brightness(1.15)}
-button.secondary{background:#303b50;color:white}
-button:disabled{opacity:.4}
-main{max-width:850px;margin:auto;padding:15px}
-.panel{background:#1b2231;border:1px solid #344158;border-radius:12px;padding:16px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.stat{background:#252f42;padding:12px;border-radius:9px}
-.small{color:#aab5c7;font-size:13px}
-input{width:100%;padding:12px;border-radius:7px;border:1px solid #526078;background:#101722;color:white;margin:7px 0}
-select{padding:10px;background:#101722;color:white;border-radius:7px}
-.item{padding:12px;background:#252f42;border-radius:9px;margin:8px 0}
-.gold{color:#f2ce6d}
-.common{color:#ddd}.uncommon{color:#77d79a}.rare{color:#62b8ff}.epic{color:#c18cff}.legendary{color:#ffbd50}
-.bar{height:9px;background:#101722;border-radius:10px;overflow:hidden;margin-top:6px}
-.bar span{display:block;height:100%;background:#c69b52}
-.log{background:#101722;padding:12px;border-radius:8px;line-height:1.6;min-height:65px}
-.hidden{display:none}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:20px 14px;text-align:center;background:#171d2b;border-bottom:1px solid #39445a}
+header h1{margin:0;color:var(--gold);letter-spacing:3px;font-size:25px}
+header p{color:var(--muted);margin:8px 0 0;font-size:12px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#151b28;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap}
+button{background:#34445e;color:white;border:1px solid #53647f;padding:10px 13px;border-radius:8px;cursor:pointer;font-weight:bold}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.primary{background:#80602c;border-color:var(--gold)}
+button.danger{background:#713b45}
+main{max-width:900px;margin:auto;padding:14px}
+.panel{background:var(--panel);border:1px solid #303b50;border-radius:12px;padding:15px;margin-bottom:13px}
+h2{color:var(--gold);font-size:19px;margin:0 0 12px}
+h3{margin:0 0 9px;color:#d8e2f2}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+.gold{color:var(--gold)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.stat{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #30394a}
+input,select{background:#101725;color:white;border:1px solid #52617a;border-radius:7px;padding:10px;width:100%;margin:5px 0 10px}
+.bar{height:10px;background:#30394a;border-radius:8px;overflow:hidden;margin:6px 0 12px}
+.fill{height:100%;background:var(--green)}
+.hp{background:var(--red)}
+.xp{background:var(--blue)}
+.card{background:var(--panel2);padding:12px;border-radius:9px;border:1px solid #3b4960}
+.card p{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;border:1px solid #53647f;border-radius:5px;padding:3px 6px;font-size:11px;margin:2px}
+.log{background:#101725;border-radius:8px;padding:10px;max-height:220px;overflow:auto;font-size:13px;line-height:1.6}
+.log div{border-bottom:1px solid #273144;padding:4px 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1;min-width:100px}
+.hidden{display:none!important}
+footer{text-align:center;color:#68758b;padding:20px;font-size:11px}
 </style>
 </head>
 <body>
 <header>
 <h1>ARENA OF LEGENDS</h1>
-<div class="small">Создай свою легенду</div>
+<p>Твоя история. Твой путь. Твоя легенда.</p>
 </header>
 <nav>
-<button onclick="show('home')">Герой</button>
+<button onclick="show('hero')">Герой</button>
 <button onclick="show('worlds')">Три мира</button>
-<button onclick="show('arena')">Арена PvP</button>
-<button onclick="show('abilities')">Способности</button>
+<button onclick="show('arena')">Арена</button>
+<button onclick="show('skills')">Способности</button>
 <button onclick="show('inventory')">Инвентарь</button>
 <button onclick="show('shop')">Магазин</button>
 </nav>
 <main>
-<section id="home">
-<div class="panel" id="creation">
-<h2>Создание персонажа</h2>
-<input id="heroName" placeholder="Имя героя">
-<p class="small">Распредели 20 базовых очков.</p>
-<div id="creationStats"></div>
-<div>Осталось очков: <b id="remaining">20</b></div>
-<button onclick="createHero()">Создать героя</button>
-</div>
-<div id="heroInfo" class="hidden">
+<section id="hero" class="page">
 <div class="panel">
-<h2 id="heroTitle"></h2>
-<div class="grid" id="heroStats"></div>
-<p>Монеты: <b class="gold" id="coins"></b></p>
-<p>Победы: <b id="wins"></b> | Поражения: <b id="losses"></b></p>
+<h2>Твой герой</h2>
+<div id="heroContent"></div>
 </div>
 <div class="panel">
-<h2>Мои архетипы</h2>
-<div id="archetypes"></div>
-</div>
-<div class="panel">
-<h2>Снаряжение</h2>
-<div id="equipment"></div>
-</div>
+<h2>Развитие характеристик</h2>
+<div id="statsContent"></div>
 </div>
 </section>
 
-<section id="worlds" class="hidden">
+<section id="worlds" class="page hidden">
 <div class="panel">
-<h2>Три мира</h2>
-<p class="small">Проходи испытания. Твои решения влияют на формирование архетипа.</p>
-<div class="grid">
-<div class="item">
-<h3>Верхний мир</h3>
-<p class="small">Испытания разума, света, магии и воли.</p>
-<button onclick="trial('Верхний мир')">Войти</button>
+<h2>Три мира испытаний</h2>
+<p class="muted">Твои поступки формируют архетип. Не существует единственного правильного пути.</p>
+<div class="grid" id="worldContent"></div>
 </div>
-<div class="item">
-<h3>Средний мир</h3>
-<p class="small">Испытания мастерства, равновесия и силы.</p>
-<button onclick="trial('Средний мир')">Войти</button>
-</div>
-<div class="item">
-<h3>Нижний мир</h3>
-<p class="small">Испытания выживания, хитрости и риска.</p>
-<button onclick="trial('Нижний мир')">Войти</button>
-</div>
-</div>
-</div>
-<div class="panel hidden" id="trialPanel"></div>
-</section>
-
-<section id="arena" class="hidden">
 <div class="panel">
-<h2>Арена PvP</h2>
-<p class="small">Пока доступен тренировочный соперник. Реальный онлайн потребует серверной системы.</p>
-<div class="grid">
-<div class="item">
-<h3>Твой герой</h3>
-<div id="fighter"></div>
-</div>
-<div class="item">
-<h3>Соперник</h3>
-<div id="enemy"></div>
-</div>
-</div>
-<div id="battle" class="hidden">
-<h3>Сражение</h3>
-<p>Твоё здоровье: <b id="myHp"></b></p>
-<div class="bar"><span id="myHpBar"></span></div>
-<p>Здоровье соперника: <b id="enemyHp"></b></p>
-<div class="bar"><span id="enemyHpBar"></span></div>
-<p>Дистанция: <b id="distance">Средняя</b></p>
-<div class="grid">
-<button onclick="attack()">Атаковать</button>
-<button onclick="useAbility('Огонь')">Огненная атака</button>
-<button onclick="useAbility('Защита')">Защититься</button>
-<button onclick="useAbility('Тень')">Теневая атака</button>
-</div>
-<div class="log" id="battleLog">Бой начался!</div>
-</div>
-<button id="startBattle" onclick="startBattle()">Найти соперника</button>
+<h2>История испытаний</h2>
+<div id="worldLog" class="log"></div>
 </div>
 </section>
 
-<section id="abilities" class="hidden">
+<section id="arena" class="page hidden">
 <div class="panel">
-<h2>Мастерство способностей</h2>
-<p class="small">Использование повышает мастерство. При длительном бездействии оно постепенно снижается.</p>
-<div id="abilityList"></div>
+<h2>Арена</h2>
+<div id="arenaContent"></div>
+</div>
+<div class="panel">
+<h3>Ход сражения</h3>
+<div id="battleLog" class="log">Здесь появится история боя.</div>
 </div>
 </section>
 
-<section id="inventory" class="hidden">
+<section id="skills" class="page hidden">
+<div class="panel">
+<h2>Архетипы и способности</h2>
+<div id="skillsContent"></div>
+</div>
+</section>
+
+<section id="inventory" class="page hidden">
 <div class="panel">
 <h2>Инвентарь</h2>
-<div id="inventoryList"></div>
+<div id="inventoryContent"></div>
 </div>
 </section>
 
-<section id="shop" class="hidden">
+<section id="shop" class="page hidden">
 <div class="panel">
-<h2>Магазин</h2>
-<p>Твои монеты: <b class="gold" id="shopCoins"></b></p>
-<div id="shopList"></div>
+<h2>Торговец</h2>
+<div id="shopContent"></div>
 </div>
 </section>
 </main>
+<footer>ARENA OF LEGENDS · Одиночная версия · Прогресс хранится в браузере</footer>
 
 <script>
-const KEY='arena_legends_v2';
-let game=JSON.parse(localStorage.getItem(KEY)||'null');
-let battleState=null;
-let allocation={Сила:0,Ловкость:0,Интеллект:0,Выносливость:0};
-const qualities=['Обычный','Необычный','Редкий','Эпический','Легендарный'];
-const qclass=['common','uncommon','rare','epic','legendary'];
+const $ = id => document.getElementById(id);
+const saveKey = "arena_legends_v3";
 
-const archetypes={
-'Воин':'Сила и прямое нападение',
-'Маг':'Магия и контроль',
-'Убийца':'Скрытность и внезапные атаки',
-'Защитник':'Защита и выживание',
-'Гибрид':'Сочетание разных стилей'
+const archetypes = {
+ warrior:{name:"Воин",desc:"Сила и прямое столкновение.",stat:"strength"},
+ mage:{name:"Маг",desc:"Магия и контроль.",stat:"intelligence"},
+ assassin:{name:"Убийца",desc:"Скорость и точные удары.",stat:"agility"},
+ guardian:{name:"Защитник",desc:"Выносливость и защита.",stat:"endurance"},
+ hybrid:{name:"Гибрид",desc:"Сочетание разных путей.",stat:"balanced"}
 };
-const abilities=['Огонь','Защита','Тень','Лечение'];
+const qualities = ["Обычный","Необычный","Редкий","Эпический","Легендарный"];
+const qualityColors = ["#aab2c0","#70c89a","#66a9ed","#c18bea","#edc36a"];
 
-const shopItems=[
-{name:'Свиток света',price:25,type:'scroll'},
-{name:'Свиток очищения',price:25,type:'scroll'},
-{name:'Свиток защиты',price:35,type:'scroll'},
-{name:'Стальной меч',price:80,type:'weapon'},
-{name:'Мантия мага',price:80,type:'armor'},
-{name:'Кольцо ловкости',price:100,type:'accessory'}
-];
+const defaultState = {
+ hero:null,worlds:{upper:false,middle:false,lower:false},
+ coins:0,inventory:[],equipment:{weapon:null,armor:null,accessory:null},
+ skills:{
+  fire:{name:"Огненный удар",type:"mage",power:1,uses:0,last:0,cooldown:0},
+  shadow:{name:"Теневой выпад",type:"assassin",power:1,uses:0,last:0,cooldown:0},
+  guard:{name:"Крепкая оборона",type:"guardian",power:1,uses:0,last:0,cooldown:0},
+  strike:{name:"Силовой удар",type:"warrior",power:1,uses:0,last:0,cooldown:0},
+  heal:{name:"Восстановление",type:"hybrid",power:1,uses:0,last:0,cooldown:0}
+ },
+ battle:null,history:[],achievements:[]
+};
+let state = load();
 
-function save(){localStorage.setItem(KEY,JSON.stringify(game));}
+function load(){
+ try{
+  const data=JSON.parse(localStorage.getItem(saveKey));
+  if(data && data.skills && data.worlds) return data;
+ }catch(e){}
+ return structuredClone(defaultState);
+}
+function save(){
+ localStorage.setItem(saveKey,JSON.stringify(state));
+}
 function show(id){
-document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-render();
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ render();
 }
-function initCreation(){
-let el=document.getElementById('creationStats');
-el.innerHTML='';
-Object.keys(allocation).forEach(s=>{
-el.innerHTML+=`<div class="item">${s}: <button class="secondary" onclick="changeStat('${s}',-1)">−</button> <b id="stat_${s}">${allocation[s]}</b> <button class="secondary" onclick="changeStat('${s}',1)">+</button></div>`;
-});
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function changeStat(s,n){
-let used=Object.values(allocation).reduce((a,b)=>a+b,0);
-if(n>0&&used>=20)return;
-if(n<0&&allocation[s]<=0)return;
-allocation[s]+=n;
-initCreation();
-document.getElementById('remaining').textContent=20-Object.values(allocation).reduce((a,b)=>a+b,0);
+function log(text,target="worldLog"){
+ const box=$(target);
+ if(!box)return;
+ box.innerHTML="<div>"+text+"</div>"+box.innerHTML;
+}
+function statName(k){
+ return ({strength:"Сила",agility:"Ловкость",intelligence:"Интеллект",endurance:"Выносливость"})[k];
 }
 function createHero(){
-let name=document.getElementById('heroName').value.trim();
-if(!name)return alert('Введи имя героя');
-if(Object.values(allocation).reduce((a,b)=>a+b,0)!==20)return alert('Распредели все 20 очков');
-game={
-name,stats:{...allocation},coins:0,wins:0,losses:0,
-hp:100,worlds:{},progress:{},archetypes:{},
-abilities:{Огонь:0,Защита:0,Тень:0,Лечение:0},
-lastUsed:{},inventory:[],equipment:{},
-};
-save();render();
+ if(state.hero)return;
+ const name=$("heroName").value.trim()||"Безымянный";
+ state.hero={
+  name:name,hp:100,maxHp:100,level:1,xp:0,
+  free:20,stats:{strength:5,agility:5,intelligence:5,endurance:5},
+  tendencies:{warrior:0,mage:0,assassin:0,guardian:0,hybrid:0},
+  archetypes:[],rank:1,wins:0
+ };
+ save();render();
 }
-function render(){
-let exists=!!game;
-document.getElementById('creation').classList.toggle('hidden',exists);
-document.getElementById('heroInfo').classList.toggle('hidden',!exists);
-if(!exists)return;
-document.getElementById('heroTitle').textContent=game.name;
-document.getElementById('heroStats').innerHTML=Object.entries(game.stats).map(([k,v])=>`<div class="stat">${k}<br><b>${v}</b></div>`).join('');
-document.getElementById('coins').textContent=game.coins;
-document.getElementById('wins').textContent=game.wins;
-document.getElementById('losses').textContent=game.losses;
-document.getElementById('archetypes').innerHTML=Object.keys(game.archetypes).length?
-Object.entries(game.archetypes).map(([k,v])=>`<div class="item"><b>${k}</b> — ${v.quality}<br><span class="small">${archetypes[k]}</span></div>`).join(''):'Пока нет архетипов. Пройди испытания в мирах.';
-document.getElementById('equipment').innerHTML=Object.entries(game.equipment).map(([k,v])=>`<div>${k}: ${v}</div>`).join('')||'Пока нет экипировки.';
-document.getElementById('fighter').innerHTML=`${game.name}<br>Сила ${game.stats.Сила} · Ловкость ${game.stats.Ловкость}<br>Интеллект ${game.stats.Интеллект} · Выносливость ${game.stats.Выносливость}`;
-document.getElementById('abilityList').innerHTML=abilities.map(a=>`<div class="item">${a}: <b>${game.abilities[a]}</b>/100 <div class="bar"><span style="width:${game.abilities[a]}%"></span></div></div>`).join('');
-document.getElementById('inventoryList').innerHTML=game.inventory.map((x,i)=>`<div class="item"><b class="${qclass[x.qualityIndex]}">${x.quality}</b> — ${x.name} <button onclick="equip(${i})">Экипировать</button></div>`).join('')||'Инвентарь пуст.';
-document.getElementById('shopCoins').textContent=game.coins;
-document.getElementById('shopList').innerHTML=shopItems.map((x,i)=>`<div class="item">${x.name}<br><span class="gold">${x.price} монет</span><br><button onclick="buy(${i})">Купить</button></div>`).join('');
-decayAbilities();
+function allocate(k){
+ const h=state.hero;
+ if(!h||h.free<=0)return;
+ h.stats[k]++;h.free--;
+ h.maxHp=100+h.stats.endurance*5;
+ h.hp=Math.min(h.hp+5,h.maxHp);
+ save();render();
 }
-function trial(world){
-if(!game)return alert('Сначала создай героя');
-document.getElementById('trialPanel').classList.remove('hidden');
-let actions=[
-['Сразиться в открытом бою','Воин'],
-['Изучить магический знак','Маг'],
-['Обойти охрану незаметно','Убийца'],
-['Выдержать испытание и защитить союзника','Защитник'],
-['Сочетать разные подходы','Гибрид']
+function renderHero(){
+ const h=state.hero;
+ if(!h){
+  $("heroContent").innerHTML=`
+  <p>Создай персонажа и распредели 20 очков характеристик.</p>
+  <label>Имя героя</label>
+  <input id="heroName" placeholder="Имя персонажа" maxlength="22">
+  <button class="primary" onclick="createHero()">Создать героя</button>`;
+  $("statsContent").innerHTML="Сначала создай героя.";
+  return;
+ }
+ $("heroContent").innerHTML=`
+ <div class="row"><h3>${esc(h.name)}</h3><span class="gold">Уровень ${h.level}</span></div>
+ <div class="stat"><span>Здоровье</span><b>${h.hp}/${h.maxHp}</b></div>
+ <div class="bar"><div class="fill hp" style="width:${100*h.hp/h.maxHp}%"></div></div>
+ <div class="stat"><span>Опыт</span><b>${h.xp}/${h.level*100}</b></div>
+ <div class="bar"><div class="fill xp" style="width:${100*h.xp/(h.level*100)}%"></div></div>
+ <div class="stat"><span>Монеты</span><b class="gold">${state.coins}</b></div>
+ <div class="stat"><span>Победы</span><b>${h.wins}</b></div>
+ <div class="stat"><span>Ранг испытаний</span><b>${h.rank}/8</b></div>
+ <p>Архетипы: ${h.archetypes.length?h.archetypes.map(a=>`<span class="tag">${a.name} · ${a.quality}</span>`).join(""):"Пока не открыты"}</p>
+ <button onclick="rest()">Отдохнуть (10 монет)</button>`;
+ let html=`<p>Свободные очки: <b class="gold">${h.free}</b></p>`;
+ for(const k in h.stats){
+  html+=`<div class="stat"><span>${statName(k)}: <b>${h.stats[k]}</b></span>
+  <button onclick="allocate('${k}')" ${h.free<=0?"disabled":""}>+1</button></div>`;
+ }
+ $("statsContent").innerHTML=html;
+}
+function rest(){
+ if(!state.hero||state.coins<10)return alert("Не хватает монет.");
+ state.coins-=10;state.hero.hp=state.hero.maxHp;save();render();
+}
+const trials=[
+ {id:"upper",name:"Верхний мир",subtitle:"Испытание силы духа",desc:"Перед тобой страж древнего храма. Можно вступить в бой, обойти его хитростью или попытаться понять его магию.",choices:[
+  {label:"Сразиться со стражем",type:"warrior",text:"Ты победил стража в открытом бою.",xp:70,coins:30},
+  {label:"Обойти ловушки",type:"assassin",text:"Ты прошёл испытание скрытно.",xp:65,coins:35},
+  {label:"Разгадать руны",type:"mage",text:"Ты подчинил древнюю магию.",xp:75,coins:25}
+ ]},
+ {id:"middle",name:"Средний мир",subtitle:"Испытание выбора",desc:"Перед тобой раненый странник и охраняющий его голем. Твои действия определят результат.",choices:[
+  {label:"Защитить странника",type:"guardian",text:"Ты выдержал атаки голема и спас странника.",xp:80,coins:35},
+  {label:"Обезвредить голема",type:"mage",text:"Ты нашёл слабость голема.",xp:75,coins:40},
+  {label:"Ударить из тени",type:"assassin",text:"Ты победил голема внезапной атакой.",xp:70,coins:45}
+ ]},
+ {id:"lower",name:"Нижний мир",subtitle:"Испытание предела",desc:"В глубине мира пробуждается древнее существо. Можно рискнуть всем, использовать разум или выдержать его натиск.",choices:[
+  {label:"Принять вызов",type:"warrior",text:"Ты выдержал тяжёлое сражение.",xp:100,coins:60},
+  {label:"Использовать магию",type:"mage",text:"Ты победил силой знаний.",xp:100,coins:55},
+  {label:"Перехитрить чудовище",type:"assassin",text:"Ты победил, не вступая в честную схватку.",xp:95,coins:65},
+  {label:"Выстоять под натиском",type:"guardian",text:"Ты доказал невероятную стойкость.",xp:105,coins:55}
+ ]}
 ];
-let html=`<h2>${world}: испытание</h2><p>Выбери свой подход. Решение повлияет на развитие героя.</p>`;
-actions.forEach((a,i)=>html+=`<div class="item">${a[0]}<br><button onclick="completeTrial('${world}','${a[1]}')">Выбрать</button></div>`);
-document.getElementById('trialPanel').innerHTML=html;
+function renderWorlds(){
+ const h=state.hero;
+ if(!h){$("worldContent").innerHTML="Сначала создай героя.";return;}
+ $("worldContent").innerHTML=trials.map(t=>{
+  const done=state.worlds[t.id];
+  return `<div class="card"><h3>${t.name}</h3><span class="tag">${t.subtitle}</span>
+  <p>${t.desc}</p>${done?'<b class="green">Испытание пройдено</b>':
+  `<button class="primary" onclick="openTrial('${t.id}')">Начать испытание</button>`}</div>`;
+ }).join("");
 }
-function completeTrial(world,style){
-let p=game.progress[world]||0;
-game.progress[world]=p+1;
-let difficulty=Math.min(8,p+1);
-let chance= Math.random();
-let success=chance<Math.max(.25,.95-difficulty*.07);
-if(!success){
-save();alert('Испытание не пройдено. Попробуй подготовиться и вернуться.');
-return;
+function openTrial(id){
+ const t=trials.find(x=>x.id===id);
+ if(!t||state.worlds[id])return;
+ $("worldLog").innerHTML="";
+ $("worldLog").innerHTML=`<b>${t.name}</b><p>${t.desc}</p>`+
+ t.choices.map((c,i)=>`<button style="margin:4px" onclick="chooseTrial('${id}',${i})">${c.label}</button>`).join("");
 }
-let old=game.archetypes[style];
-let qualityIndex=Math.min(4,Math.floor((p+1)/2));
-if(!old||qualityIndex>qualities.indexOf(old.quality)){
-game.archetypes[style]={quality:qualities[qualityIndex]};
+function chooseTrial(id,index){
+ const h=state.hero,t=trials.find(x=>x.id===id),c=t.choices[index];
+ if(!h||state.worlds[id])return;
+ state.worlds[id]=true;
+ h.tendencies[c.type]++;
+ h.xp+=c.xp;state.coins+=c.coins;
+ log(c.text+" Получено: "+c.xp+" опыта, "+c.coins+" монет.");
+ levelUp();
+ updateArchetypes();
+ if(Object.values(state.worlds).every(Boolean)){
+  h.rank=Math.min(8,h.rank+1);
+  log("Ты завершил три мира! Твой ранг испытаний повышен до "+h.rank+".");
+  h.xp+=100;levelUp();
+ }
+ save();render();
 }
-game.coins+=10+difficulty*3;
-save();render();
-alert(`Испытание пройдено! Направление: ${style}. Получено ${10+difficulty*3} монет.`);
+function levelUp(){
+ const h=state.hero;
+ while(h.xp>=h.level*100){
+  h.xp-=h.level*100;h.level++;h.free+=3;
+  h.maxHp+=10;h.hp=h.maxHp;
+  log("Новый уровень! Уровень "+h.level+". Получено 3 очка характеристик.");
+ }
 }
-function startBattle(){
-if(!game)return alert('Сначала создай героя');
-battleState={my:100+game.stats.Выносливость*3,enemy:100+Math.floor(Math.random()*40),turn:0,guard:false};
-document.getElementById('battle').classList.remove('hidden');
-document.getElementById('startBattle').classList.add('hidden');
-document.getElementById('enemy').textContent='Соперник ранга '+(1+Math.floor(Math.random()*8));
-document.getElementById('battleLog').textContent='Соперник найден. Начинай бой!';
-updateBattle();
+function updateArchetypes(){
+ const h=state.hero;
+ const sorted=Object.entries(h.tendencies).sort((a,b)=>b[1]-a[1]);
+ const [type,score]=sorted[0];
+ if(score<2)return;
+ if(h.archetypes.some(a=>a.type===type))return;
+ const completed=Object.values(state.worlds).filter(Boolean).length;
+ let q=completed>=3&&score>=3?2:score>=2?1:0;
+ if(completed>=3&&score>=4)q=3;
+ h.archetypes.push({type,name:archetypes[type].name,quality:qualities[q],qualityIndex:q});
+ log("Открыт архетип: "+archetypes[type].name+" ("+qualities[q]+")!");
 }
-function updateBattle(){
-if(!battleState)return;
-document.getElementById('myHp').textContent=Math.max(0,battleState.my);
-document.getElementById('enemyHp').textContent=Math.max(0,battleState.enemy);
-document.getElementById('myHpBar').style.width=Math.max(0,battleState.my)+'%';
-document.getElementById('enemyHpBar').style.width=Math.max(0,battleState.enemy)+'%';
+function renderSkills(){
+ const h=state.hero;
+ if(!h){$("skillsContent").innerHTML="Сначала создай героя.";return;}
+ let html="<p class='muted'>Использование способностей повышает мастерство. У каждой способности свой уровень.</p>";
+ for(const [id,s] of Object.entries(state.skills)){
+  html+=`<div class="card" style="margin:8px 0"><div class="row"><b>${s.name}</b><span class="gold">Мастерство ${s.power}</span></div>
+  <p>Направление: ${archetypes[s.type].name} · Использований: ${s.uses}</p>
+  <div class="bar"><div class="fill xp" style="width:${Math.min(100,s.uses*10)}%"></div></div>
+  </div>`;
+ }
+ html+="<p class='muted'>Архетипы открываются через испытания и стиль игры. Их качество зависит от твоих поступков.</p>";
+ html+=h.archetypes.map(a=>`<div class="card" style="margin:7px 0"><b>${a.name}</b> · <span style="color:${qualityColors[a.qualityIndex]}">${a.quality}</span><p>${archetypes[a.type].desc}</p></div>`).join("");
+ $("skillsContent").innerHTML=html;
 }
-function attack(){
-if(!battleState)return;
-let damage=8+game.stats.Сила*1.3+Math.random()*8;
-battleState.enemy-=damage;
-gainAbility('Огонь',1);
-enemyTurn();
-document.getElementById('battleLog').textContent='Ты наносишь '+Math.round(damage)+' урона.';
-finishCheck();
-}
-function useAbility(name){
-if(!battleState)return;
-let damage=0;
-if(name==='Огонь'){damage=20+game.abilities.Огонь*.4;gainAbility('Огонь',4);}
-if(name==='Тень'){damage=17+game.stats.Ловкость;gainAbility('Тень',4);}
-if(name==='Защита'){battleState.guard=true;gainAbility('Защита',4);}
-if(name==='Лечение'){battleState.my=Math.min(100,battleState.my+25);gainAbility('Лечение',4);}
-if(damage)battleState.enemy-=damage;
-enemyTurn();
-document.getElementById('battleLog').textContent=name==='Защита'?'Ты приготовился защищаться.':name==='Лечение'?'Ты восстановил здоровье.':'Ты применил способность '+name+'.';
-finishCheck();
-}
-function enemyTurn(){
-if(battleState.enemy<=0)return;
-let damage=10+Math.random()*12;
-if(battleState.guard){damage*=.3;battleState.guard=false;}
-battleState.my-=damage;
-battleState.turn++;
-updateBattle();
-}
-function finishCheck(){
-updateBattle();
-if(battleState.enemy<=0){
-let reward=30+Math.floor(Math.random()*25);
-game.coins+=reward;game.wins++;
-let item=dropItem();
-game.inventory.push(item);
-save();
-document.getElementById('battleLog').textContent=`Победа! +${reward} монет. Добыча: ${item.quality} ${item.name}.`;
-endBattle();
-}else if(battleState.my<=0){
-game.losses++;save();
-document.getElementById('battleLog').textContent='Поражение. В следующий раз подготовься лучше.';
-endBattle();
-}
-}
-function endBattle(){
-battleState=null;
-document.getElementById('startBattle').classList.remove('hidden');
-render();
-}
-function gainAbility(a,n){
-game.abilities[a]=Math.min(100,game.abilities[a]+n);
-game.lastUsed[a]=Date.now();
-save();
-}
-function decayAbilities(){
-let now=Date.now();
-let changed=false;
-abilities.forEach(a=>{
-let last=game.lastUsed[a];
-if(last){
-let days=Math.floor((now-last)/86400000);
-if(days>0){
-game.abilities[a]=Math.max(0,game.abilities[a]-days);
-game.lastUsed[a]=now;
-changed=true;
-}
-}
-});
-if(changed)save();
-}
-function dropItem(){
-let roll=Math.random();
-let index=roll<.55?0:roll<.78?1:roll<.92?2:roll<.99?3:4;
-let names=['Обломок снаряжения','Усиленный амулет','Редкий клинок','Эпическая мантия','Легендарный артефакт'];
-return {name:names[index],quality:qualities[index],qualityIndex:index};
-}
-function buy(i){
-let x=shopItems[i];
-if(game.coins<x.price)return alert('Недостаточно монет');
-game.coins-=x.price;
-game.inventory.push({name:x.name,quality:'Обычный',qualityIndex:0});
-save();render();
+function renderInventory(){
+ if(!state.hero){$("inventoryContent").innerHTML="Сначала создай героя.";return;}
+ let html="<h3>Экипировка</h3>";
+ for(const slot of ["weapon","armor","accessory"]){
+  const item=state.equipment[slot];
+  html+=`<div class="stat"><span>${({weapon:"Оружие",armor:"Броня",accessory:"Аксессуар"})[slot]}: ${item?item.name:"Пусто"}</span></div>`;
+ }
+ html+="<h3 style='margin-top:15px'>Предметы</h3>";
+ if(!state.inventory.length)html+="<p class='muted'>Инвентарь пуст.</p>";
+ state.inventory.forEach((item,i)=>{
+  html+=`<div class="card" style="margin:8px 0"><b style="color:${qualityColors[item.quality]}">${item.name}</b>
+  <p>${item.description}</p><span class="tag">${item.slot}</span><span class="tag">+${item.bonus} ${item.bonusType}</span>
+  <button onclick="equip(${i})">Экипировать</button></div>`;
+ });
+ $("inventoryContent").innerHTML=html;
 }
 function equip(i){
-let x=game.inventory[i];
-game.equipment[x.name]=x.quality;
-game.inventory.splice(i,1);
-save();render();
+ const item=state.inventory[i];
+ if(!item)return;
+ state.equipment[item.slot]=item;
+ state.inventory.splice(i,1);
+ save();render();
 }
-initCreation();
+const shopItems=[
+ {name:"Стальной меч",slot:"weapon",bonusType:"strength",bonus:3,price:50,quality:0,description:"Надёжное оружие ближнего боя."},
+ {name:"Кожаная броня",slot:"armor",bonusType:"endurance",bonus:3,price:50,quality:0,description:"Защищает от обычных атак."},
+ {name:"Кольцо концентрации",slot:"accessory",bonusType:"intelligence",bonus:3,price:65,quality:1,description:"Усиливает магический потенциал."},
+ {name:"Клинок охотника",slot:"weapon",bonusType:"agility",bonus:5,price:110,quality:2,description:"Лёгкий клинок для быстрых атак."},
+ {name:"Печать древнего стража",slot:"accessory",bonusType:"endurance",bonus:6,price:150,quality:2,description:"Древняя защитная печать."}
+];
+function renderShop(){
+ let html=`<p>Твои монеты: <b class="gold">${state.coins}</b></p>`;
+ shopItems.forEach((it,i)=>{
+  html+=`<div class="card" style="margin:8px 0"><b style="color:${qualityColors[it.quality]}">${it.name}</b>
+  <p>${it.description}</p><span class="tag">${it.slot}</span><span class="tag">+${it.bonus} ${statName(it.bonusType)}</span>
+  <div class="row"><b class="gold">${it.price} монет</b><button onclick="buy(${i})">Купить</button></div></div>`;
+ });
+ html+=`<div class="card"><b>Лечебное зелье</b><p>Восстанавливает 40 здоровья.</p><b class="gold">20 монет</b><button onclick="buyPotion()">Купить</button></div>`;
+ $("shopContent").innerHTML=html;
+}
+function buy(i){
+ const it=shopItems[i];
+ if(state.coins<it.price)return alert("Не хватает монет.");
+ state.coins-=it.price;
+ state.inventory.push({...it});
+ save();render();
+}
+function buyPotion(){
+ if(state.coins<20)return alert("Не хватает монет.");
+ state.coins-=20;state.inventory.push({name:"Лечебное зелье",slot:"consumable",bonus:40,bonusType:"hp",quality:0,description:"Восстанавливает 40 здоровья."});
+ save();render();
+}
+function usePotion(i){
+ const it=state.inventory[i];
+ if(!it||it.slot!=="consumable")return;
+ state.hero.hp=Math.min(state.hero.maxHp,state.hero.hp+it.bonus);
+ state.inventory.splice(i,1);save();render();
+}
+function startBattle(rank){
+ const h=state.hero;
+ if(!h)return;
+ if(state.battle)return alert("Сначала заверши текущий бой.");
+ const r=Math.min(8,Math.max(1,rank));
+ const names=["Наёмник","Дикий охотник","Боевой маг","Теневой дуэлянт","Страж бездны","Древний рыцарь","Повелитель арены","Легендарный чемпион"];
+ const types=["warrior","assassin","mage","assassin","guardian","warrior","mage","hybrid"];
+ const hp=75+r*28;
+ state.battle={
+  rank:r,enemy:{name:names[r-1],type:types[r-1],hp:hp,maxHp:hp,attack:8+r*3,guard:0},
+  hp:h.hp,maxHp:h.maxHp,distance:"Средняя",turn:1,cooldowns:{},active:true,log:[`Начался бой против ${names[r-1]}!`]
+ };
+ show("arena");save();render();
+}
+function battleLog(t){
+ if(!state.battle)return;
+ state.battle.log.unshift(t);
+ state.battle.log=state.battle.log.slice(0,35);
+}
+function distanceChange(d){
+ if(!state.battle?.active)return;
+ state.battle.distance=d;
+ battleLog("Ты изменил дистанцию: "+d+".");
+ enemyTurn();save();render();
+}
+function attack(){
+ const b=state.battle,h=state.hero;
+ if(!b?.active)return;
+ const power=8+h.stats.strength*2+bonus("strength");
+ let damage=Math.floor(power*(b.distance==="Ближняя"?1.2:b.distance==="Дальняя"?.7:1));
+ damage=mitigate(damage,b.enemy.guard);
+ b.enemy.hp=Math.max(0,b.enemy.hp-damage);
+ b.enemy.guard=0;
+ battleLog("Ты наносишь "+damage+" урона обычной атакой.");
+ finishOrEnemy(); 
+}
+function mitigate(d,g){return Math.max(1,Math.floor(d*(1-g/100)));}
+function bonus(k){
+ let total=0;
+ for(const slot in state.equipment)if(state.equipment[slot]?.bonusType===k)total+=state.equipment[slot].bonus;
+ return total;
+}
+function useSkill(id){
+ const b=state.battle,h=state.hero,s=state.skills[id];
+ if(!b?.active)return;
+ if((b.cooldowns[id]||0)>0)return alert("Способность ещё перезаряжается.");
+ let damage=0;
+ if(id==="fire"){
+  if(b.distance==="Дальняя")damage=20+s.power*4+h.stats.intelligence*2;
+  else damage=12+s.power*3+h.stats.intelligence;
+  b.enemy.guard=Math.max(0,b.enemy.guard-15);
+  battleLog("Огненный удар пробивает защиту противника.");
+ }else if(id==="shadow"){
+  if(b.distance==="Дальняя")return alert("Теневой выпад доступен только на ближней и средней дистанции.");
+  damage=24+s.power*4+h.stats.agility*2;
+  battleLog("Ты наносишь внезапный теневой удар.");
+ }else if(id==="strike"){
+  if(b.distance==="Дальняя")return alert("Силовой удар требует сближения.");
+  damage=20+s.power*4+h.stats.strength*2;
+  battleLog("Мощный силовой удар!");
+ }else if(id==="guard"){
+  b.enemy.guard=0;
+  h.hp=Math.min(h.maxHp,h.hp+10+s.power*3);
+  battleLog("Ты принимаешь защитную стойку и восстанавливаешь здоровье.");
+ }else if(id==="heal"){
+  h.hp=Math.min(h.maxHp,h.hp+18+s.power*4);
+  battleLog("Ты восстанавливаешь здоровье.");
+ }
+ if(damage){
+  damage=mitigate(damage,b.enemy.guard);
+  b.enemy.hp=Math.max(0,b.enemy.hp-damage);
+  battleLog("Урон: "+damage+".");
+ }
+ s.uses++;s.last=Date.now();
+ if(s.uses%3===0)s.power++;
+ b.cooldowns[id]=id==="heal"||id==="guard"?3:2;
+ finishOrEnemy();
+}
+function defend(){
+ const b=state.battle;
+ if(!b?.active)return;
+ b.playerGuard=45;
+ battleLog("Ты готовишься блокировать следующую атаку.");
+ enemyTurn();
+}
+function finishOrEnemy(){
+ const b=state.battle;
+ if(b.enemy.hp<=0){winBattle();return;}
+ enemyTurn();save();render();
+}
+function enemyTurn(){
+ const b=state.battle,h=state.hero;
+ if(!b?.active)return;
+ b.turn++;
+ for(const id in b.cooldowns)if(b.cooldowns[id]>0)b.cooldowns[id]--;
+ let action="";
+ let damage=b.enemy.attack+Math.floor(Math.random()*6);
+ if(b.enemy.type==="mage"&&b.distance==="Дальняя"){
+  damage+=8;action="применяет дальнюю магию";
+ }else if(b.enemy.type==="assassin"&&b.distance==="Дальняя"){
+  damage+=4;action="стремительно сокращает дистанцию";
+  b.distance="Средняя";
+ }else if(b.enemy.type==="guardian"&&b.turn%3===0){
+  b.enemy.guard=30;damage=Math.floor(damage*.4);action="поднимает защитный барьер";
+ }else if(b.enemy.type==="warrior"&&b.distance==="Ближняя"){
+  damage+=7;action="проводит силовую атаку";
+ }else{
+  action="атакует";
+ }
+ if(b.distance==="Дальняя"&&b.enemy.type!=="mage")damage=Math.floor(damage*.65);
+ if(b.playerGuard){damage=Math.floor(damage*.45);b.playerGuard=0;action+=" — твой блок смягчает удар";}
+ h.hp=Math.max(0,h.hp-damage);b.hp=h.hp;
+ battleLog(b.enemy.name+" "+action+". Получено "+damage+" урона.");
+ if(h.hp<=0){loseBattle();return;}
+ save();render();
+}
+function winBattle(){
+ const b=state.battle,h=state.hero;
+ b.active=false;
+ const reward=20+b.rank*15;
+ const xp=30+b.rank*20;
+ state.coins+=reward;h.wins++;h.xp+=xp;
+ battleLog("ПОБЕДА! Получено "+reward+" монет и "+xp+" опыта.");
+ if(Math.random()<.65){
+  const q=Math.min(4,Math.floor(Math.random()*Math.min(5,b.rank+1)));
+  const slots=["weapon","armor","accessory"];
+  const slot=slots[Math.floor(Math.random()*3)];
+  const names={weapon:["Сломанный меч","Меч искателя","Клинок бури","Меч королей","Клинок легенды"],armor:["Потрёпанная броня","Доспех стража","Броня чемпиона","Панцирь титана","Латы легенды"],accessory:["Старый амулет","Амулет силы","Печать мага","Сердце титана","Знак легенды"]};
+  const types={weapon:["strength","agility"],armor:["endurance"],accessory:["intelligence","agility","strength"]};
+  const bonusValue=2+q*2+b.rank;
+  const item={name:names[slot][q],slot,bonusType:types[slot][Math.floor(Math.random()*types[slot].length)],bonus:bonusValue,quality:q,description:"Трофей, полученный в бою."};
+  state.inventory.push(item);
+  battleLog("Добыча: "+item.name+" ("+qualities[q]+").");
+ }
+ levelUp();state.hero.hp=state.hero.maxHp;
+ save();render();
+}
+function loseBattle(){
+ const b=state.battle;
+ b.active=false;
+ state.coins=Math.max(0,state.coins-10);
+ state.hero.hp=Math.max(1,Math.floor(state.hero.maxHp*.35));
+ battleLog("Поражение. Ты потерял 10 монет и был спасён перед смертью.");
+ save();render();
+}
+function renderArena(){
+ const h=state.hero;
+ if(!h){$("arenaContent").innerHTML="Сначала создай героя.";return;}
+ const b=state.battle;
+ if(!b){
+  $("arenaContent").innerHTML=`<p>Выбери противника. Чем выше ранг, тем опаснее его тактика.</p>
+  <div class="grid">${Array.from({length:8},(_,i)=>`<div class="card"><b>Ранг ${i+1}</b><p>${["Новичок","Боец","Опытный","Ветеран","Элита","Мастер","Легенда","Чемпион"][i]}</p><button onclick="startBattle(${i+1})">Вызвать</button></div>`).join("")}</div>`;
+  $("battleLog").innerHTML="Бой ещё не начался.";
+  return;
+ }
+ const skillButtons=Object.entries(state.skills).map(([id,s])=>
+ `<button onclick="useSkill('${id}')" ${!b.active||(b.cooldowns[id]||0)>0?"disabled":""}>${s.name}${b.cooldowns[id]>0?" ("+b.cooldowns[id]+")":""}</button>`).join("");
+ let potions=state.inventory.map((it,i)=>it.slot==="consumable"?`<button onclick="usePotion(${i})" ${!b.active?"disabled":""}>${it.name}</button>`:"").join("");
+ $("arenaContent").innerHTML=`
+ <div class="grid">
+ <div class="card"><h3>${esc(h.name)}</h3><p>Здоровье: ${h.hp}/${h.maxHp}</p><div class="bar"><div class="fill hp" style="width:${100*h.hp/h.maxHp}%"></div></div></div>
+ <div class="card"><h3>${b.enemy.name}</h3><p>Здоровье: ${b.enemy.hp}/${b.enemy.maxHp}</p><div class="bar"><div class="fill hp" style="width:${100*b.enemy.hp/b.enemy.maxHp}%"></div></div><p>Ранг ${b.rank} · ${archetypes[b.enemy.type].name}</p></div>
+ </div>
+ <p class="gold">Дистанция: ${b.distance}</p>
+ <div class="actions">
+ <button onclick="distanceChange('Дальняя')" ${!b.active?"disabled":""}>Отойти</button>
+ <button onclick="distanceChange('Средняя')" ${!b.active?"disabled":""}>Средняя</button>
+ <button onclick="distanceChange('Ближняя')" ${!b.active?"disabled":""}>Сблизиться</button>
+ </div>
+ <h3 style="margin-top:16px">Действия</h3>
+ <div class="actions">
+ <button class="primary" onclick="attack()" ${!b.active?"disabled":""}>Атаковать</button>
+ <button onclick="defend()" ${!b.active?"disabled":""}>Защищаться</button>
+ </div>
+ <h3 style="margin-top:16px">Способности</h3><div class="actions">${skillButtons}</div>
+ <div class="actions">${potions}</div>
+ ${!b.active?'<button class="primary" onclick="state.battle=null;save();render()">Вернуться на арену</button>':""}
+ `;
+ $("battleLog").innerHTML=b.log.map(x=>`<div>${x}</div>`).join("");
+}
+function render(){
+ renderHero();renderWorlds();renderSkills();renderInventory();renderShop();renderArena();
+}
+if(state.hero){
+ // Восстанавливаем сохранённое здоровье из последнего боя.
+ state.hero.hp=Math.min(state.hero.hp,state.hero.maxHp);
+}
 render();
-if(game)show('home');
 </script>
 </body>
 </html>
