@@ -3,1282 +3,534 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arena of Legends</title>
 <style>
-:root{
---bg:#10131b;--panel:#1b2230;--panel2:#252f40;
---line:#3a465c;--gold:#e9bd68;--text:#edf0f6;
---muted:#9ba8bb;--red:#e16c73;--green:#6ed19b;
---blue:#77aef0;--purple:#bd8ce8;
-}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{background:#171e2b;text-align:center;padding:20px 10px;border-bottom:1px solid var(--line)}
-header h1{margin:0;color:var(--gold);letter-spacing:3px;font-size:25px}
-header p{color:var(--muted);font-size:12px;margin:7px 0 0}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#151b27;position:sticky;top:0;z-index:5}
-button{border:1px solid #53627b;background:#35445d;color:white;padding:10px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
-button:hover{filter:brightness(1.15)}
-button:disabled{opacity:.35;cursor:not-allowed}
-button.gold{background:#76572a;border-color:var(--gold)}
-button.red{background:#713b45}
-button.green{background:#285c48}
-nav button{white-space:nowrap;font-size:12px}
-main{max-width:1000px;margin:auto;padding:13px}
-.page.hidden{display:none}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:13px}
-h2{font-size:19px;color:var(--gold);margin:0 0 13px}
-h3{font-size:15px;margin:0 0 9px}
-p{line-height:1.45}
-small,.muted{color:var(--muted)}
-.muted{font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px;margin:7px 0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.stat{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #30394a;font-size:13px}
-.bar{height:9px;background:#30394a;border-radius:10px;overflow:hidden;margin:6px 0 10px}
-.fill{height:100%;background:var(--green)}
-.fill.hp{background:var(--red)}
-.fill.xp{background:var(--blue)}
-.tag{display:inline-block;border:1px solid #56647b;border-radius:5px;padding:3px 6px;font-size:10px;margin:2px}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
-.actions button{flex:1;min-width:95px}
-input,select{background:#101725;color:white;border:1px solid #52617a;border-radius:7px;padding:11px;width:100%;margin:6px 0 12px}
-.log{background:#101725;border-radius:8px;padding:10px;max-height:230px;overflow:auto;font-size:12px;line-height:1.6}
-.log div{border-bottom:1px solid #293448;padding:5px 0}
-.quality0{color:#aeb8c6}.quality1{color:#6ed19b}.quality2{color:#77aef0}.quality3{color:#bd8ce8}.quality4{color:#f0c66d}
-.enemy{border-left:3px solid var(--red)}
-.companion{border-left:3px solid var(--blue)}
-.skill{border-left:3px solid var(--purple)}
-hr{border:0;border-top:1px solid var(--line);margin:13px 0}
-footer{text-align:center;padding:20px;color:#66738a;font-size:11px}
+body{
+ margin:0;background:#10131c;color:#eee;
+ font-family:Arial,sans-serif;padding:14px;
+}
+h1{text-align:center;color:#e6b85c;margin:8px}
+h2{color:#e6b85c}
+.panel{
+ background:#1c2230;border:1px solid #39445b;
+ border-radius:12px;padding:14px;margin:12px auto;
+ max-width:850px;
+}
+button{
+ background:#34435c;color:white;border:1px solid #657b9e;
+ border-radius:8px;padding:10px;margin:4px;
+ font-size:14px;cursor:pointer;
+}
+button:disabled{opacity:.35}
+button.selected{background:#a47732;border-color:#ffd477}
+button.primary{background:#91652b}
+button.danger{background:#823c3c}
+.classes,.skills{display:flex;flex-wrap:wrap;gap:7px}
+.class-card{
+ flex:1;min-width:130px;background:#252e40;
+ border:1px solid #4b5870;border-radius:10px;padding:10px;
+}
+.class-card h3{margin:5px 0;color:#e6c47c}
+.small{font-size:12px;color:#aebbd0}
+#board{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ gap:4px;max-width:490px;margin:12px auto;
+}
+.cell{
+ aspect-ratio:1;background:#303b4e;border:1px solid #52617a;
+ border-radius:5px;display:flex;align-items:center;
+ justify-content:center;font-size:clamp(20px,5vw,30px);
+ cursor:pointer;position:relative;min-width:0;
+}
+.cell:hover{background:#465570}
+.cell.p1{background:#344d70}
+.cell.p2{background:#704044}
+.cell.target{outline:3px solid #e7c05e}
+.cell.range{background:#536044}
+.cell .hp{
+ position:absolute;bottom:2px;font-size:9px;color:white;
+}
+.status{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
+.stat{
+ background:#252e40;border-radius:8px;padding:9px;
+ flex:1;min-width:120px;text-align:center;
+}
+#log{
+ max-height:150px;overflow-y:auto;font-size:13px;
+ background:#111722;padding:10px;border-radius:8px;
+}
+#message{text-align:center;color:#f1ce7a;min-height:24px}
+.skill{
+ background:#252e40;border:1px solid #53617a;
+ border-radius:8px;padding:9px;margin:4px;
+ text-align:left;flex:1;min-width:145px;
+}
+.skill.active{border:2px solid #e6b85c;background:#39445a}
+.hidden{display:none}
+.bar{height:9px;background:#111;border-radius:8px;overflow:hidden;margin-top:5px}
+.bar span{display:block;height:100%;background:#c65353}
 </style>
 </head>
 <body>
-<header>
-<h1>ARENA OF LEGENDS</h1>
-<p>Стань легендой. Собери свою силу. Создай собственную историю.</p>
-</header>
 
-<nav>
-<button onclick="showPage('hero')">Герой</button>
-<button onclick="showPage('arena')">Арена</button>
-<button onclick="showPage('companions')">Спутники</button>
-<button onclick="showPage('archetypes')">Архетипы</button>
-<button onclick="showPage('inventory')">Инвентарь</button>
-<button onclick="showPage('shop')">Магазин</button>
-<button onclick="showPage('records')">Журнал</button>
-</nav>
+<h1>⚔ ARENA OF LEGENDS</h1>
+<div id="setup" class="panel">
+ <h2>Выбор бойцов</h2>
+ <p>Игрок 1 выбирает класс:</p>
+ <div id="classes1" class="classes"></div>
+ <p>Игрок 2 выбирает класс:</p>
+ <div id="classes2" class="classes"></div>
+ <div id="skillSetup" class="hidden">
+  <h2 id="chooseTitle">Выбор способностей</h2>
+  <p class="small">Выберите ровно 4 способности для своего бойца.</p>
+  <div id="skillList" class="skills"></div>
+  <p id="chosenCount">Выбрано: 0 / 4</p>
+  <button class="primary" id="confirmSkills">Подтвердить выбор</button>
+ </div>
+ <p id="setupMessage"></p>
+</div>
 
-<main>
-<section id="hero" class="page">
-<div class="panel">
-<h2>Мой герой</h2>
-<div id="heroView"></div>
-</div>
-<div class="panel">
-<h2>Характеристики</h2>
-<div id="heroStats"></div>
-</div>
-</section>
+<div id="game" class="hidden">
+ <div class="panel">
+  <div class="status">
+   <div class="stat" id="player1Info"></div>
+   <div class="stat" id="player2Info"></div>
+  </div>
+  <h2 id="turnTitle" style="text-align:center"></h2>
+  <div id="message"></div>
+  <div style="text-align:center">
+   <button id="moveButton">🚶 Перемещение</button>
+   <button id="endTurn" class="primary">Завершить ход</button>
+  </div>
+ </div>
 
-<section id="arena" class="page hidden">
-<div class="panel">
-<h2>Арена противников</h2>
-<p class="muted">Изучай противника перед боем. У каждого свои способности, слабости и тактика.</p>
-<div id="enemyList"></div>
-</div>
-<div class="panel">
-<h2>Сражение</h2>
-<div id="battleView">Выбери противника на арене.</div>
-</div>
-<div class="panel">
-<h3>Журнал боя</h3>
-<div class="log" id="battleLog">Сражения ещё не было.</div>
-</div>
-</section>
+ <div class="panel">
+  <h2>Поле боя</h2>
+  <div id="board"></div>
+  <p class="small" style="text-align:center">
+   Нажмите на соседнюю клетку для перемещения или выберите цель способности.
+  </p>
+ </div>
 
-<section id="companions" class="page hidden">
-<div class="panel">
-<h2>Мои спутники</h2>
-<p class="muted">Некоторые противники после поражения могут присоединиться к тебе. Они самостоятельно участвуют в боях.</p>
-<div id="companionView"></div>
-</div>
-</section>
+ <div class="panel">
+  <h2>Способности текущего бойца</h2>
+  <div id="battleSkills" class="skills"></div>
+ </div>
 
-<section id="archetypes" class="page hidden">
-<div class="panel">
-<h2>Архетипы</h2>
-<p class="muted">Архетипы получаются после побед. Качество полученного архетипа неизменно.</p>
-<div id="archetypeView"></div>
+ <div class="panel">
+  <h2>Журнал боя</h2>
+  <div id="log"></div>
+ </div>
 </div>
-</section>
 
-<section id="inventory" class="page hidden">
-<div class="panel">
-<h2>Снаряжение героя</h2>
-<div id="equipmentView"></div>
+<div id="result" class="panel hidden" style="text-align:center">
+ <h1 id="winner"></h1>
+ <p>Бой завершён!</p>
+ <button class="primary" onclick="location.reload()">Новый бой</button>
 </div>
-<div class="panel">
-<h2>Предметы</h2>
-<div id="inventoryView"></div>
-</div>
-</section>
-
-<section id="shop" class="page hidden">
-<div class="panel">
-<h2>Магазин</h2>
-<div id="shopView"></div>
-</div>
-</section>
-
-<section id="records" class="page hidden">
-<div class="panel">
-<h2>Журнал приключений</h2>
-<div id="historyView" class="log"></div>
-</div>
-<div class="panel">
-<h2>Сохранение</h2>
-<p class="muted">Прогресс сохраняется в браузере на этом устройстве.</p>
-<button onclick="saveGame()">Сохранить сейчас</button>
-<button class="red" onclick="resetGame()">Начать заново</button>
-</div>
-</section>
-</main>
-<footer>ARENA OF LEGENDS · SINGLE PLAYER PROTOTYPE</footer>
 
 <script>
-"use strict";
-
-/* =====================================================
-   1. ДАННЫЕ ИГРЫ
-===================================================== */
-
-const SAVE_KEY="arena_of_legends_rebuild_1";
-
-const QUALITY=[
- "Обычный","Необычный","Редкий","Эпический","Легендарный"
-];
-
-const QUALITY_COLOR=[
- "quality0","quality1","quality2","quality3","quality4"
-];
-
-const ARCHETYPES={
+const classes={
  warrior:{
-  name:"Воин",description:"Сильный боец ближнего боя.",
+  name:"Воин",icon:"⚔️",hp:120,def:8,
+  description:"Ближний бой. Высокая защита и мощные удары.",
   skills:[
-   {id:"strike",name:"Силовой удар",description:"Мощная физическая атака.",power:18,cooldown:1},
-   {id:"break",name:"Разрушение защиты",description:"Пробивает часть брони.",power:14,cooldown:2},
-   {id:"rage",name:"Боевая ярость",description:"Усиливает следующую атаку.",power:0,cooldown:3}
+   {id:"strike",name:"Быстрый удар",cost:1,range:1,damage:13,cd:0,desc:"Быстрая атака."},
+   {id:"heavy",name:"Сокрушительный удар",cost:3,range:1,damage:30,cd:1,desc:"Мощный удар."},
+   {id:"charge",name:"Рывок",cost:2,range:3,damage:12,cd:1,desc:"Перемещение к противнику с атакой."},
+   {id:"guard",name:"Железная защита",cost:2,range:0,damage:0,cd:2,desc:"Получает щит на 30 единиц."},
+   {id:"sweep",name:"Размашистый удар",cost:3,range:1,damage:20,cd:2,desc:"Сильная атака."},
+   {id:"warcry",name:"Боевой клич",cost:2,range:0,damage:0,cd:3,desc:"Увеличивает защиту на 5."}
   ]
  },
- fire:{
-  name:"Маг огня",description:"Магия огня и урон по противнику.",
+ techno:{
+  name:"Техномаг",icon:"🤖",hp:100,def:5,
+  description:"Технологии, ловушки и дистанционные атаки.",
   skills:[
-   {id:"fireball",name:"Огненный шар",description:"Магический огненный снаряд.",power:23,cooldown:1},
-   {id:"flame",name:"Огненная волна",description:"Мощная атака огнём.",power:35,cooldown:3},
-   {id:"burn",name:"Воспламенение",description:"Поджигает противника.",power:13,cooldown:2}
+   {id:"shot",name:"Энергетический выстрел",cost:1,range:5,damage:14,cd:0,desc:"Дальняя атака."},
+   {id:"pulse",name:"Импульс",cost:3,range:3,damage:25,cd:1,desc:"Сильный энергетический удар."},
+   {id:"drone",name:"Боевой дрон",cost:3,range:0,damage:0,cd:3,desc:"Наносит 10 урона в конце хода."},
+   {id:"shield",name:"Энергобарьер",cost:2,range:0,damage:0,cd:2,desc:"Создаёт щит на 35 единиц."},
+   {id:"hack",name:"Перегрузка",cost:2,range:4,damage:8,cd:2,desc:"Снижает защиту врага на 3."},
+   {id:"mine",name:"Мина",cost:2,range:3,damage:20,cd:2,desc:"Устанавливает мину на клетке врага."}
   ]
  },
- shadow:{
-  name:"Повелитель теней",description:"Скрытность, внезапные атаки и уклонение.",
+ mage:{
+  name:"Заклинатель",icon:"🔮",hp:85,def:3,
+  description:"Магия, контроль и разрушительные заклинания.",
   skills:[
-   {id:"shadowStrike",name:"Теневой выпад",description:"Быстрая атака.",power:25,cooldown:1},
-   {id:"vanish",name:"Исчезновение",description:"Повышает уклонение.",power:0,cooldown:3},
-   {id:"darkBlade",name:"Тёмный клинок",description:"Сильная атака из тени.",power:32,cooldown:3}
-  ]
- },
- guardian:{
-  name:"Защитник",description:"Выносливость и защита союзников.",
-  skills:[
-   {id:"shield",name:"Крепкий щит",description:"Снижает получаемый урон.",power:0,cooldown:2},
-   {id:"taunt",name:"Провокация",description:"Переключает внимание врага на себя.",power:0,cooldown:2},
-   {id:"counter",name:"Ответный удар",description:"Удар после защиты.",power:20,cooldown:3}
-  ]
- },
- healer:{
-  name:"Целитель",description:"Восстановление здоровья и поддержка.",
-  skills:[
-   {id:"heal",name:"Лечение",description:"Восстанавливает здоровье.",power:25,cooldown:2},
-   {id:"light",name:"Свет",description:"Наносит урон тёмным противникам.",power:22,cooldown:2},
-   {id:"blessing",name:"Благословение",description:"Усиливает союзников.",power:0,cooldown:3}
+   {id:"magic",name:"Магическая стрела",cost:1,range:6,damage:13,cd:0,desc:"Дальняя магическая атака."},
+   {id:"fire",name:"Огненный шар",cost:3,range:4,damage:27,cd:2,desc:"Мощный огненный удар."},
+   {id:"slow",name:"Замедление",cost:2,range:5,damage:5,cd:2,desc:"Враг теряет 2 очка действий в следующем ходу."},
+   {id:"blink",name:"Пространственный скачок",cost:2,range:4,damage:0,cd:2,desc:"Телепортация на выбранную клетку."},
+   {id:"drain",name:"Поглощение жизни",cost:3,range:3,damage:18,cd:2,desc:"Наносит урон и восстанавливает здоровье."},
+   {id:"meteor",name:"Метеор",cost:4,range:5,damage:38,cd:3,desc:"Очень мощная атака."}
   ]
  }
 };
 
-const ENEMIES=[
- {id:"bandit",name:"Разбойник",rank:1,quality:0,archetype:"warrior",hp:75,attack:11,armor:2,agility:5,intelligence:2,weak:"shadow",resist:"fire",style:"aggressive",skills:["strike"],recruit:0.12,archChance:0.22,description:"Обычный противник. Старается постоянно атаковать."},
- {id:"wolf",name:"Лесной волк",rank:1,quality:0,archetype:"shadow",hp:60,attack:13,armor:1,agility:10,intelligence:2,weak:"fire",resist:"warrior",style:"fast",skills:["shadowStrike"],recruit:0.08,archChance:0.20,description:"Быстрый противник с высокой ловкостью."},
- {id:"guard",name:"Страж крепости",rank:2,quality:1,archetype:"guardian",hp:125,attack:14,armor:12,agility:3,intelligence:3,weak:"fire",resist:"warrior",style:"defensive",skills:["shield","counter"],recruit:0.18,archChance:0.30,description:"Медленный, но очень защищённый боец."},
- {id:"firemage",name:"Ученик огня",rank:2,quality:1,archetype:"fire",hp:90,attack:21,armor:2,agility:5,intelligence:12,weak:"shadow",resist:"fire",style:"caster",skills:["fireball","burn"],recruit:0.20,archChance:0.32,description:"Использует магию огня. Опасен на расстоянии."},
- {id:"assassin",name:"Теневой убийца",rank:3,quality:2,archetype:"shadow",hp:115,attack:24,armor:4,agility:15,intelligence:6,weak:"fire",resist:"shadow",style:"assassin",skills:["shadowStrike","vanish","darkBlade"],recruit:0.25,archChance:0.42,description:"Уклоняется и наносит сильные внезапные удары."},
- {id:"pyromancer",name:"Повелитель пламени",rank:4,quality:2,archetype:"fire",hp:175,attack:31,armor:6,agility:7,intelligence:20,weak:"shadow",resist:"fire",style:"caster",skills:["fireball","flame","burn"],recruit:0.25,archChance:0.48,description:"Сильный маг. Его огонь опасен даже для бронированных бойцов."},
- {id:"paladin",name:"Святой паладин",rank:4,quality:2,archetype:"healer",hp:205,attack:25,armor:13,agility:6,intelligence:13,weak:"warrior",resist:"shadow",style:"support",skills:["heal","light","blessing"],recruit:0.28,archChance:0.45,description:"Лечит себя и использует светлую магию."},
- {id:"shadowlord",name:"Повелитель теней",rank:5,quality:3,archetype:"shadow",hp:245,attack:39,armor:10,agility:19,intelligence:17,weak:"healer",resist:"shadow",style:"assassin",skills:["shadowStrike","vanish","darkBlade"],recruit:0.22,archChance:0.55,description:"Опасный противник с уклонением и мощными атаками."},
- {id:"titan",name:"Каменный титан",rank:5,quality:3,archetype:"guardian",hp:360,attack:32,armor:24,agility:2,intelligence:5,weak:"fire",resist:"warrior",style:"tank",skills:["shield","counter"],recruit:0.18,archChance:0.55,description:"Огромная броня и запас здоровья. Быстрые атаки малоэффективны."},
- {id:"dragon",name:"Древний дракон",rank:6,quality:3,archetype:"fire",hp:390,attack:47,armor:15,agility:12,intelligence:25,weak:"shadow",resist:"fire",style:"boss",skills:["fireball","flame","burn"],recruit:0.12,archChance:0.62,description:"Босс с мощными огненными атаками."},
- {id:"archon",name:"Архонт бездны",rank:7,quality:4,archetype:"shadow",hp:520,attack:55,armor:18,agility:23,intelligence:28,weak:"healer",resist:"shadow",style:"boss",skills:["shadowStrike","vanish","darkBlade"],recruit:0.10,archChance:0.72,description:"Легендарный противник. Невероятно опасен."},
- {id:"champion",name:"Легендарный чемпион",rank:8,quality:4,archetype:"warrior",hp:700,attack:62,armor:25,agility:18,intelligence:20,weak:"fire",resist:"warrior",style:"boss",skills:["strike","break","rage"],recruit:0.08,archChance:0.80,description:"Сильнейший боец арены."}
-];
+let players=[];
+let turn=0;
+let phase="class";
+let choosingPlayer=0;
+let selectedSkills=[];
+let selectedAbility=null;
+let moving=false;
+let gameOver=false;
+let logs=[];
+let mines=[];
+let boardSize=7;
 
-const ITEMS=[
- {id:"sword1",name:"Стальной меч",slot:"weapon",price:45,quality:0,stats:{attack:7},desc:"Простое оружие."},
- {id:"sword2",name:"Клинок искателя",slot:"weapon",price:110,quality:1,stats:{attack:13,agility:2},desc:"Лёгкий и острый клинок."},
- {id:"sword3",name:"Меч чемпиона",slot:"weapon",price:260,quality:2,stats:{attack:24,strength:5},desc:"Оружие опытного бойца."},
- {id:"staff",name:"Посох огня",slot:"weapon",price:180,quality:2,stats:{magic:16,intelligence:6},desc:"Усиливает магические атаки."},
- {id:"dagger",name:"Теневой кинжал",slot:"weapon",price:190,quality:2,stats:{attack:12,agility:9},desc:"Оружие для быстрых атак."},
- {id:"armor1",name:"Кожаная броня",slot:"armor",price:55,quality:0,stats:{armor:5,hp:15},desc:"Базовая защита."},
- {id:"armor2",name:"Доспех стража",slot:"armor",price:150,quality:1,stats:{armor:12,hp:35},desc:"Надёжная броня."},
- {id:"armor3",name:"Латы титана",slot:"armor",price:330,quality:3,stats:{armor:22,hp:65},desc:"Тяжёлые защитные латы."},
- {id:"ring",name:"Кольцо жизни",slot:"accessory",price:100,quality:1,stats:{hp:30},desc:"Увеличивает запас здоровья."},
- {id:"fireRing",name:"Кольцо огня",slot:"accessory",price:210,quality:2,stats:{magic:12},desc:"Усиливает магию."},
- {id:"amulet",name:"Амулет ловкости",slot:"accessory",price:170,quality:2,stats:{agility:7},desc:"Помогает уклоняться."},
- {id:"potion",name:"Лечебное зелье",slot:"consumable",price:25,quality:0,stats:{heal:55},desc:"Восстанавливает здоровье."}
-];
+function classButtons(player){
+ const box=document.getElementById("classes"+player);
+ box.innerHTML="";
+ Object.keys(classes).forEach(key=>{
+  const c=classes[key];
+  const b=document.createElement("button");
+  b.className="class-card";
+  b.innerHTML=`<h3>${c.icon} ${c.name}</h3>
+  <b>❤️ ${c.hp}</b> · 🛡 ${c.def}<p class="small">${c.description}</p>`;
+  b.onclick=()=>chooseClass(player,key);
+  box.appendChild(b);
+ });
+}
 
-/* =====================================================
-   2. СОХРАНЕНИЕ И СОСТОЯНИЕ
-===================================================== */
+classButtons(1);
+classButtons(2);
 
-function newState(){
- return {
-  hero:null,
-  coins:100,
-  inventory:[],
-  equipment:{weapon:null,armor:null,accessory:null},
-  archetypes:[],
-  companions:[],
-  activeCompanion:null,
-  battle:null,
-  history:[],
-  defeated:{},
-  version:1
+function chooseClass(player,key){
+ if(players[player-1])return;
+ const c=classes[key];
+ players[player-1]={
+  classKey:key,name:c.name,icon:c.icon,
+  maxHp:c.hp,hp:c.hp,def:c.def,baseDef:c.def,
+  x:player===1?0:6,y:player===1?3:3,
+  skills:[],cooldowns:{},ap:5,shield:0,
+  burn:0,slow:0,drone:0,weak:0
  };
-}
-
-let G=loadGame();
-
-function loadGame(){
- try{
-  const raw=localStorage.getItem(SAVE_KEY);
-  if(raw){
-   const x=JSON.parse(raw);
-   if(x.version===1 && x.inventory && x.companions && x.equipment)return x;
-  }
- }catch(e){}
- return newState();
-}
-
-function saveGame(){
- try{
-  localStorage.setItem(SAVE_KEY,JSON.stringify(G));
- }catch(e){
-  alert("Не удалось сохранить игру. Возможно, память браузера заполнена.");
+ document.getElementById("classes"+player).innerHTML=
+ `<div class="class-card"><h3>${c.icon} ${c.name}</h3>
+ ❤️ ${c.hp} · 🛡 ${c.def}</div>`;
+ if(players[0]&&players[1]){
+  choosingPlayer=0;
+  showSkillSelection();
  }
 }
 
-function note(message){
- G.history.unshift(new Date().toLocaleString()+" — "+message);
- G.history=G.history.slice(0,100);
- saveGame();
+function showSkillSelection(){
+ document.getElementById("skillSetup").classList.remove("hidden");
+ selectedSkills=[];
+ const p=players[choosingPlayer];
+ document.getElementById("chooseTitle").textContent=
+ `Игрок ${choosingPlayer+1}: выберите 4 способности`;
+ const list=document.getElementById("skillList");
+ list.innerHTML="";
+ classes[p.classKey].skills.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="skill";
+  b.innerHTML=`<b>${s.name}</b><br>
+  <span class="small">${s.desc}</span><br>
+  ⚡ ${s.cost} ОД · Дальность: ${s.range} · Урон: ${s.damage}`;
+  b.onclick=()=>{
+   if(selectedSkills.includes(s.id)){
+    selectedSkills=selectedSkills.filter(x=>x!==s.id);
+    b.classList.remove("active");
+   }else if(selectedSkills.length<4){
+    selectedSkills.push(s.id);
+    b.classList.add("active");
+   }
+   document.getElementById("chosenCount").textContent=
+    `Выбрано: ${selectedSkills.length} / 4`;
+  };
+  list.appendChild(b);
+ });
+ document.getElementById("chosenCount").textContent="Выбрано: 0 / 4";
+ document.getElementById("confirmSkills").onclick=confirmSkills;
 }
 
-function rand(min,max){
- return Math.floor(Math.random()*(max-min+1))+min;
-}
-
-function chance(value){
- return Math.random()<value;
-}
-
-function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function qualityTag(q){
- return `<span class="${QUALITY_COLOR[q]}">${QUALITY[q]}</span>`;
-}
-
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- renderAll();
-}
-
-/* =====================================================
-   3. СОЗДАНИЕ ГЕРОЯ
-===================================================== */
-
-function createHero(){
- if(G.hero)return;
- const name=document.getElementById("newName").value.trim()||"Безымянный";
- G.hero={
-  id:"hero",
-  name,
-  level:1,
-  xp:0,
-  hp:120,
-  maxHp:120,
-  free:15,
-  wins:0,
-  losses:0,
-  stats:{
-   strength:5,
-   agility:5,
-   intelligence:5,
-   endurance:5
-  },
-  cooldowns:{},
-  effects:{},
-  selectedArchetype:null
- };
- note("Создан герой "+name+".");
- renderAll();
-}
-
-function heroBonus(stat){
- let value=0;
- for(const slot of Object.keys(G.equipment)){
-  const item=G.equipment[slot];
-  if(item && item.stats && item.stats[stat])value+=item.stats[stat];
- }
- return value;
-}
-
-function heroStat(stat){
- return (G.hero?.stats[stat]||0)+heroBonus(stat);
-}
-
-function heroMaxHp(){
- if(!G.hero)return 0;
- return 100+G.hero.stats.endurance*4+heroBonus("hp");
-}
-
-function allocate(stat){
- const h=G.hero;
- if(!h||h.free<=0)return;
- h.stats[stat]++;
- h.free--;
- h.maxHp=heroMaxHp();
- h.hp=Math.min(h.hp+4,h.maxHp);
- saveGame();
- renderAll();
-}
-
-function gainXP(amount){
- const h=G.hero;
- h.xp+=amount;
- while(h.xp>=h.level*100){
-  h.xp-=h.level*100;
-  h.level++;
-  h.free+=3;
-  h.maxHp=heroMaxHp();
-  h.hp=h.maxHp;
-  note("Герой достиг уровня "+h.level+". Получено 3 очка характеристик.");
- }
-}
-
-function restHero(){
- if(G.coins<20)return alert("Не хватает 20 монет.");
- G.coins-=20;
- G.hero.hp=heroMaxHp();
- note("Герой отдохнул и восстановил здоровье.");
- renderAll();
-}
-
-/* =====================================================
-   4. АРХЕТИПЫ
-===================================================== */
-
-function hasArchetype(type){
- return G.archetypes.some(a=>a.type===type);
-}
-
-function getArchetype(type){
- return G.archetypes.find(a=>a.type===type);
-}
-
-function acquireArchetype(enemy){
- const type=enemy.archetype;
- if(hasArchetype(type)){
-  note("Архетип "+ARCHETYPES[type].name+" уже есть. Повторный архетип не получен.");
+function confirmSkills(){
+ if(selectedSkills.length!==4){
+  document.getElementById("setupMessage").textContent=
+   "Нужно выбрать ровно 4 способности.";
   return;
  }
- if(!chance(enemy.archChance)){
-  note("После победы архетип противника не удалось получить.");
-  return;
- }
-
- const q=enemy.quality;
- const a={
-  id:"arch_"+Date.now()+"_"+rand(1,999),
-  type,
-  name:ARCHETYPES[type].name,
-  quality:q,
-  level:1,
-  xp:0,
-  mastery:0,
-  obtainedFrom:enemy.name
- };
- G.archetypes.push(a);
- if(!G.hero.selectedArchetype)G.hero.selectedArchetype=a.id;
- note("Получен архетип "+a.name+". Качество: "+QUALITY[q]+".");
-}
-
-function selectArchetype(id){
- const a=G.archetypes.find(x=>x.id===id);
- if(!a)return;
- G.hero.selectedArchetype=id;
- note("Выбран архетип "+a.name+".");
- renderAll();
-}
-
-function gainArchetypeXP(type,amount){
- const a=getArchetype(type);
- if(!a)return;
- a.xp+=amount;
- while(a.xp>=a.level*80){
-  a.xp-=a.level*80;
-  a.level++;
-  note("Архетип "+a.name+" достиг уровня "+a.level+".");
- }
-}
-
-/* =====================================================
-   5. ПРОТИВНИКИ
-===================================================== */
-
-function enemyPower(enemy){
- return enemy.hp+enemy.attack*4+enemy.armor*3+enemy.rank*15;
-}
-
-function enemyCard(enemy){
- const already=G.defeated[enemy.id]||0;
- return `
- <div class="card enemy">
-  <div class="row">
-   <h3>${enemy.name}</h3>
-   <span class="tag">Ранг ${enemy.rank}/8</span>
-  </div>
-  <p>${enemy.description}</p>
-  <p>${qualityTag(enemy.quality)} · ${ARCHETYPES[enemy.archetype].name}</p>
-  <div class="stat"><span>Здоровье</span><b>${enemy.hp}</b></div>
-  <div class="stat"><span>Атака</span><b>${enemy.attack}</b></div>
-  <div class="stat"><span>Броня</span><b>${enemy.armor}</b></div>
-  <div class="stat"><span>Слабость</span><b>${ARCHETYPES[enemy.weak]?.name||enemy.weak}</b></div>
-  <div class="stat"><span>Победы над ним</span><b>${already}</b></div>
-  <div class="actions">
-   <button class="gold" onclick="startBattle('${enemy.id}')">Вызвать на бой</button>
-  </div>
- </div>`;
-}
-
-function renderEnemies(){
- const el=document.getElementById("enemyList");
- el.innerHTML=ENEMIES.map(enemyCard).join("");
-}
-
-/* =====================================================
-   6. БОЕВАЯ СИСТЕМА
-===================================================== */
-
-function startBattle(enemyId){
- if(!G.hero)return alert("Сначала создай героя.");
- if(G.battle && G.battle.active)return alert("Сначала заверши текущий бой.");
-
- const base=ENEMIES.find(e=>e.id===enemyId);
- if(!base)return;
-
- const enemy=JSON.parse(JSON.stringify(base));
- G.battle={
-  active:true,
-  enemy:{
-   ...enemy,
-   currentHp:enemy.hp,
-   guard:0,
-   burning:0,
-   hidden:0,
-   cooldowns:{}
-  },
-  heroGuard:0,
-  heroBurn:0,
-  heroHidden:0,
-  turn:1,
-  log:["Начался бой против "+enemy.name+"!"],
-  companionUsed:false
- };
- G.hero.hp=Math.min(G.hero.hp,heroMaxHp());
- note("Начался бой против "+enemy.name+".");
- renderAll();
-}
-
-function battleLog(message){
- if(!G.battle)return;
- G.battle.log.unshift(message);
- G.battle.log=G.battle.log.slice(0,50);
-}
-
-function damageEnemy(raw,kind="physical"){
- const b=G.battle,e=b.enemy;
- let damage=raw;
- if(kind==="fire" && e.resist==="fire")damage*=0.55;
- if(kind==="shadow" && e.resist==="shadow")damage*=0.55;
- if(kind==="physical" && e.resist==="warrior")damage*=0.65;
-
- if(kind==="fire" && e.weak==="fire")damage*=1.5;
- if(kind==="shadow" && e.weak==="shadow")damage*=1.5;
- if(kind==="physical" && e.weak==="warrior")damage*=1.4;
- if(kind==="light" && e.weak==="healer")damage*=1.5;
-
- damage=Math.max(1,Math.floor(damage-e.armor*(kind==="physical"?0.65:0.15)));
- if(e.guard>0){
-  damage=Math.floor(damage*(1-e.guard/100));
- }
- damage=Math.max(1,damage);
- e.currentHp=Math.max(0,e.currentHp-damage);
- battleLog("Противник получает "+damage+" урона.");
- return damage;
-}
-
-function damageHero(raw){
- const h=G.hero,b=G.battle;
- let damage=Math.max(1,Math.floor(raw-(h.stats.endurance+heroBonus("armor"))*0.35));
- if(b.heroGuard>0){
-  damage=Math.floor(damage*(1-b.heroGuard/100));
- }
- if(b.heroHidden>0){
-  damage=Math.floor(damage*0.45);
-  b.heroHidden=0;
- }
- damage=Math.max(1,damage);
- h.hp=Math.max(0,h.hp-damage);
- battleLog("Герой получает "+damage+" урона.");
- return damage;
-}
-
-function activeArch(){
- if(!G.hero?.selectedArchetype)return null;
- return G.archetypes.find(a=>a.id===G.hero.selectedArchetype)||null;
-}
-
-function heroAttack(){
- const b=G.battle,h=G.hero;
- if(!b?.active)return;
- const a=activeArch();
- let raw=12+heroStat("strength")*2+heroBonus("attack");
- let kind="physical";
- if(a?.type==="shadow"){
-  raw+=heroStat("agility")*1.5;
- }
- if(a?.type==="fire"){
-  raw+=heroStat("intelligence");
- }
- if(a?.type==="fire")kind="fire";
- if(a?.type==="shadow")kind="shadow";
- damageEnemy(raw,kind);
- gainArchetypeXP(a?.type||"warrior",5);
- afterPlayerAction();
-}
-
-function useHeroSkill(index){
- const b=G.battle,h=G.hero,a=activeArch();
- if(!b?.active)return;
- if(!a)return alert("У тебя пока нет архетипа. Используй обычную атаку.");
- const data=ARCHETYPES[a.type];
- const skill=data.skills[index];
- if(!skill)return;
- const key=a.id+"_"+skill.id;
- if((h.cooldowns[key]||0)>0)return alert("Способность перезаряжается.");
- let power=skill.power+a.level*2;
- let kind="physical";
-
- if(a.type==="fire")kind="fire";
- if(a.type==="shadow")kind="shadow";
- if(a.type==="healer")kind="light";
-
- if(skill.id==="rage"){
-  h.effects.rage=2;
-  battleLog("Герой входит в боевую ярость. Следующая атака усилена.");
- }else if(skill.id==="vanish"){
-  b.heroHidden=1;
-  battleLog("Герой растворяется в тенях.");
- }else if(skill.id==="shield"){
-  b.heroGuard=55;
-  battleLog("Герой поднимает щит. Следующий удар будет ослаблен.");
- }else if(skill.id==="taunt"){
-  b.taunt=2;
-  battleLog("Герой провоцирует противника.");
- }else if(skill.id==="heal"){
-  const amount=power+heroStat("intelligence");
-  h.hp=Math.min(heroMaxHp(),h.hp+amount);
-  battleLog("Герой восстанавливает "+amount+" здоровья.");
- }else if(skill.id==="blessing"){
-  b.blessing=3;
-  battleLog("Герой благословляет союзников.");
- }else if(skill.id==="break"){
-  b.enemy.guard=0;
-  damageEnemy(power,kind);
-  b.enemy.armor=Math.max(0,b.enemy.armor-2);
-  battleLog("Защита противника пробита.");
- }else if(skill.id==="burn"){
-  damageEnemy(power,kind);
-  b.enemy.burning=3;
-  battleLog("Противник загорелся.");
- }else if(skill.id==="counter"){
-  b.heroGuard=45;
-  b.counter=power;
-  battleLog("Герой готовит ответный удар.");
+ players[choosingPlayer].skills=selectedSkills.map(id=>
+  classes[players[choosingPlayer].classKey].skills.find(s=>s.id===id)
+ );
+ if(choosingPlayer===0){
+  choosingPlayer=1;
+  showSkillSelection();
  }else{
-  if(h.effects.rage>0){
-   power*=1.7;
-   h.effects.rage=0;
-  }
-  damageEnemy(power,kind);
+  startGame();
  }
- h.cooldowns[key]=skill.cooldown;
- if(a)a.mastery++;
- gainArchetypeXP(a.type,10);
- afterPlayerAction();
 }
 
-function defendHero(){
- const b=G.battle;
- if(!b?.active)return;
- b.heroGuard=60;
- battleLog("Герой принимает защитную стойку.");
- afterPlayerAction();
+function startGame(){
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ turn=0;
+ render();
+ log("Бой начинается! Игрок 1 делает первый ход.");
 }
 
-function useBattlePotion(){
- const index=G.inventory.findIndex(x=>x.id==="potion");
- if(index<0)return alert("Нет лечебного зелья.");
- const item=G.inventory[index];
- G.hero.hp=Math.min(heroMaxHp(),G.hero.hp+item.stats.heal);
- G.inventory.splice(index,1);
- battleLog("Герой использовал лечебное зелье.");
- afterPlayerAction();
+function log(text){
+ logs.unshift(text);
+ document.getElementById("log").innerHTML=logs.slice(0,35)
+  .map(x=>`<div>• ${x}</div>`).join("");
 }
 
-function afterPlayerAction(){
- const b=G.battle;
- if(!b?.active)return;
- if(b.enemy.currentHp<=0){
-  winBattle();
-  return;
- }
- enemyTurn();
- if(G.hero.hp<=0){
-  loseBattle();
-  return;
- }
- saveGame();
- renderAll();
+function current(){return players[turn]}
+function enemy(){return players[1-turn]}
+function distance(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
+
+function render(){
+ if(gameOver)return;
+ const p=current();
+ document.getElementById("turnTitle").textContent=
+ `Ход игрока ${turn+1} — ${p.icon} ${p.name} | ⚡ ${p.ap} ОД`;
+ document.getElementById("player1Info").innerHTML=playerInfo(players[0],1);
+ document.getElementById("player2Info").innerHTML=playerInfo(players[1],2);
+ renderBoard();
+ renderSkills();
 }
 
-/* =====================================================
-   7. СПУТНИКИ И ИХ АВТОМАТИЧЕСКИЙ БОЙ
-===================================================== */
-
-function activeCompanion(){
- return G.companions.find(c=>c.id===G.activeCompanion && c.hp>0)||null;
+function playerInfo(p,n){
+ return `<b>Игрок ${n}: ${p.icon} ${p.name}</b>
+ <div>❤️ ${p.hp} / ${p.maxHp}</div>
+ <div class="bar"><span style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></span></div>
+ <div>🛡 Защита: ${p.def} · Щит: ${p.shield}</div>
+ <div>⚡ Действия: ${p.ap}</div>
+ ${p.burn>0?"🔥 Горение ":""}${p.slow>0?"🐌 Замедление ":""}${p.drone>0?"🤖 Дрон ":""}`;
 }
 
-function companionStats(c){
- return {
-  attack:c.attack+c.level*2,
-  magic:c.magic+c.level*2,
-  armor:c.armor+c.level,
-  maxHp:c.maxHp+c.level*8
- };
-}
-
-function companionTurn(){
- const b=G.battle,c=activeCompanion();
- if(!c||!b?.active)return;
-
- const stats=companionStats(c);
- let damage=0;
-
- if(c.archetype==="fire"){
-  if(c.hp<stats.maxHp*0.35 && c.cooldowns.heal<=0){
-   const heal=20+c.level*3;
-   c.hp=Math.min(stats.maxHp,c.hp+heal);
-   c.cooldowns.heal=3;
-   battleLog(c.name+" восстанавливает себе "+heal+" здоровья.");
-  }else{
-   damage=stats.magic+rand(5,12);
-   damageEnemy(damage,"fire");
-   battleLog(c.name+" применяет огненную магию.");
-  }
- }else if(c.archetype==="shadow"){
-  damage=stats.attack+stats.magic*0.3+rand(7,14);
-  damageEnemy(damage,"shadow");
-  battleLog(c.name+" атакует из тени.");
- }else if(c.archetype==="guardian"){
-  if(G.hero.hp<G.hero.maxHp*0.55){
-   b.heroGuard=Math.max(b.heroGuard,45);
-   battleLog(c.name+" прикрывает героя.");
-  }else{
-   damage=stats.attack+rand(4,10);
-   damageEnemy(damage,"physical");
-   battleLog(c.name+" наносит тяжёлый удар.");
-  }
- }else if(c.archetype==="healer"){
-  if(G.hero.hp<G.hero.maxHp*0.7){
-   const heal=20+c.level*4;
-   G.hero.hp=Math.min(heroMaxHp(),G.hero.hp+heal);
-   battleLog(c.name+" лечит героя на "+heal+" здоровья.");
-  }else{
-   damage=stats.magic+rand(4,10);
-   damageEnemy(damage,"light");
-   battleLog(c.name+" использует светлую магию.");
-  }
- }else{
-  damage=stats.attack+rand(5,12);
-  damageEnemy(damage,"physical");
-  battleLog(c.name+" атакует противника.");
- }
-
- c.xp+=10;
- while(c.xp>=c.level*70){
-  c.xp-=c.level*70;
-  c.level++;
-  c.maxHp+=8;
-  c.attack+=2;
-  c.magic+=2;
-  c.armor+=1;
-  c.hp=companionStats(c).maxHp;
-  note("Спутник "+c.name+" достиг уровня "+c.level+".");
- }
- c.mastery++;
-}
-
-function recruitEnemy(enemy){
- if(G.companions.length>=5){
-  battleLog("У тебя уже максимальное количество спутников.");
-  return;
- }
- if(!chance(enemy.recruit)){
-  battleLog(enemy.name+" отказался присоединиться к тебе.");
-  return;
- }
- const c={
-  id:"comp_"+Date.now()+"_"+rand(1,999),
-  name:enemy.name,
-  archetype:enemy.archetype,
-  quality:enemy.quality,
-  level:1,
-  xp:0,
-  hp:enemy.hp,
-  maxHp:enemy.hp,
-  attack:enemy.attack,
-  magic:enemy.intelligence,
-  armor:enemy.armor,
-  mastery:0,
-  source:enemy.name,
-  cooldowns:{heal:0}
- };
- G.companions.push(c);
- if(!G.activeCompanion)G.activeCompanion=c.id;
- battleLog(enemy.name+" присоединился к твоим спутникам!");
- note("Новый спутник: "+c.name+".");
-}
-
-function selectCompanion(id){
- if(!G.companions.some(c=>c.id===id))return;
- G.activeCompanion=id;
- note("Выбран спутник "+G.companions.find(c=>c.id===id).name+".");
- renderAll();
-}
-
-function dismissCompanion(id){
- const c=G.companions.find(x=>x.id===id);
- if(!c)return;
- if(!confirm("Отпустить спутника "+c.name+"?"))return;
- G.companions=G.companions.filter(x=>x.id!==id);
- if(G.activeCompanion===id)G.activeCompanion=G.companions[0]?.id||null;
- note("Спутник "+c.name+" покинул отряд.");
- renderAll();
-}
-
-/* =====================================================
-   8. ИСКУССТВЕННЫЙ ИНТЕЛЛЕКТ ПРОТИВНИКОВ
-===================================================== */
-
-function enemyTurn(){
- const b=G.battle,e=b.enemy,h=G.hero;
- if(!b?.active)return;
-
- b.turn++;
-
- for(const key in h.cooldowns){
-  if(h.cooldowns[key]>0)h.cooldowns[key]--;
- }
- for(const key in e.cooldowns){
-  if(e.cooldowns[key]>0)e.cooldowns[key]--;
- }
- for(const c of G.companions){
-  for(const key in c.cooldowns){
-   if(c.cooldowns[key]>0)c.cooldowns[key]--;
+function renderBoard(){
+ const board=document.getElementById("board");
+ board.innerHTML="";
+ for(let y=0;y<boardSize;y++){
+  for(let x=0;x<boardSize;x++){
+   const cell=document.createElement("div");
+   cell.className="cell";
+   const p1=players[0],p2=players[1];
+   let occupant=null;
+   if(p1.x===x&&p1.y===y)occupant={p:p1,n:1};
+   if(p2.x===x&&p2.y===y)occupant={p:p2,n:2};
+   if(occupant){
+    cell.classList.add("p"+occupant.n);
+    cell.innerHTML=`${occupant.p.icon}<span class="hp">${occupant.p.hp}</span>`;
+   }else{
+    const mine=mines.find(m=>m.x===x&&m.y===y);
+    if(mine)cell.textContent="💣";
+   }
+   if(selectedAbility&&occupant&&occupant.n===2-turn&&
+      distance(current(),occupant.p)<=selectedAbility.range)
+      cell.classList.add("target");
+   if(moving&&!occupant&&distance(current(),{x,y})===1)
+      cell.classList.add("range");
+   cell.onclick=()=>cellClick(x,y);
+   board.appendChild(cell);
   }
  }
+}
 
- if(e.burning>0){
-  const burn=8+e.rank*2;
-  e.currentHp=Math.max(0,e.currentHp-burn);
-  e.burning--;
-  battleLog("Горение наносит противнику "+burn+" урона.");
-  if(e.currentHp<=0){
-   winBattle();
-   return;
+function renderSkills(){
+ const box=document.getElementById("battleSkills");
+ box.innerHTML="";
+ current().skills.forEach(s=>{
+  const cd=current().cooldowns[s.id]||0;
+  const b=document.createElement("button");
+  b.className="skill"+(selectedAbility?.id===s.id?" active":"");
+  b.disabled=cd>0||current().ap<s.cost;
+  b.innerHTML=`<b>${s.name}</b><br>
+   <span class="small">⚡ ${s.cost} ОД · Дальность ${s.range}
+   · Урон ${s.damage}<br>
+   ${cd>0?"Перезарядка: "+cd+" х.":s.desc}</span>`;
+  b.onclick=()=>{
+   selectedAbility=s;
+   moving=false;
+   document.getElementById("message").textContent=
+    `Выбрана способность: ${s.name}. Выберите цель на поле.`;
+   render();
+  };
+  box.appendChild(b);
+ });
+}
+
+function cellClick(x,y){
+ if(gameOver)return;
+ const p=current(),e=enemy();
+ const isEnemy=e.x===x&&e.y===y;
+ const isSelf=p.x===x&&p.y===y;
+ if(selectedAbility){
+  useAbility(x,y);
+  return;
+ }
+ if(moving){
+  if(!isEnemy&&!isSelf&&distance(p,{x,y})===1&&p.ap>=1){
+   p.x=x;p.y=y;p.ap--;
+   moving=false;
+   log(`Игрок ${turn+1} переместился.`);
+   checkMine();
+   render();
   }
+  return;
  }
+ if(isEnemy){
+  document.getElementById("message").textContent=
+   `Противник на расстоянии ${distance(p,e)} клеток.`;
+ }
+}
 
- if(e.style==="defensive"||e.style==="tank"){
-  if(b.turn%3===0){
-   e.guard=45;
-   battleLog(e.name+" усиливает свою защиту.");
+document.getElementById("moveButton").onclick=()=>{
+ if(current().ap<1)return;
+ selectedAbility=null;
+ moving=true;
+ document.getElementById("message").textContent=
+  "Выберите соседнюю свободную клетку для перемещения.";
+ render();
+};
+
+function useAbility(x,y){
+ const p=current(),e=enemy(),s=selectedAbility;
+ const self=s.range===0;
+ const targetIsSelf=x===p.x&&y===p.y;
+ const targetIsEnemy=x===e.x&&y===e.y;
+ if(self&&!targetIsSelf){
+  document.getElementById("message").textContent="Эта способность применяется на себя.";
+  return;
+ }
+ if(!self&&!targetIsEnemy&&s.id!=="blink"){
+  document.getElementById("message").textContent="Выберите противника.";
+  return;
+ }
+ if(s.id==="blink"&&(x===e.x&&y===e.y)){
+  document.getElementById("message").textContent="Нельзя телепортироваться на противника.";
+  return;
+ }
+ const d=distance(p,{x,y});
+ if(s.id==="blink"){
+  if(d>s.range||x<0||x>6||y<0||y>6)return;
+ }else if(!self&&d>s.range){
+  document.getElementById("message").textContent="Цель слишком далеко.";
+  return;
+ }
+ if(p.ap<s.cost)return;
+ if((p.cooldowns[s.id]||0)>0)return;
+
+ p.ap-=s.cost;
+ p.cooldowns[s.id]=s.cd;
+
+ if(s.id==="guard"||s.id==="shield"){
+  p.shield+=s.id==="guard"?30:35;
+  log(`${p.name} активировал защиту.`);
+ }
+ else if(s.id==="warcry"){
+  p.def+=5;
+  log(`${p.name} усилил свою защиту.`);
+ }
+ else if(s.id==="blink"){
+  p.x=x;p.y=y;
+  log(`${p.name} использовал пространственный скачок.`);
+ }
+ else if(s.id==="drone"){
+  p.drone=3;
+  log(`${p.name} призвал боевого дрона.`);
+ }
+ else if(s.id==="mine"){
+  mines.push({x:e.x,y:e.y,owner:turn,damage:20});
+  log(`${p.name} установил мину под противником.`);
+ }
+ else{
+  let damage=s.damage;
+  if(s.id==="charge"){
+   p.x=e.x+(p.x<e.x?-1:p.x>e.x?1:0);
+   p.y=e.y+(p.y<e.y?-1:p.y>e.y?1:0);
   }
- }
-
- if(e.style==="caster"){
-  if(e.currentHp<e.hp*0.35 && e.skills.includes("burn")){
-   e.burning=0;
-   battleLog(e.name+" отступает и готовит новую атаку.");
+  if(s.id==="hack"){
+   e.def=Math.max(0,e.def-3);
   }
- }
-
- let damage=e.attack+rand(-3,7);
- let action="атакует";
-
- if(e.style==="assassin"||e.style==="fast"){
-  if(chance(0.28)){
-   damage*=1.7;
-   action="проводит внезапную атаку";
-  }else if(chance(0.25)){
-   e.guard=20;
-   action="уклоняется и скрывается";
-   damage=0;
+  if(s.id==="slow"){
+   e.slow=2;
   }
- }else if(e.style==="caster"){
-  damage+=e.intelligence*0.8;
-  action="применяет магическую атаку";
- }else if(e.style==="boss"){
-  if(b.turn%3===0){
-   damage*=1.8;
-   action="применяет особую разрушительную способность";
+  if(s.id==="fire"){
+   e.burn=2;
   }
- }else if(e.style==="tank"){
-  damage+=8;
-  action="наносит тяжёлый удар";
+  if(s.id==="drain"){
+   p.hp=Math.min(p.maxHp,p.hp+12);
+  }
+  damageEnemy(e,damage);
+  log(`${p.name} использовал «${s.name}» и нанёс ${damage} урона.`);
  }
+ selectedAbility=null;
+ moving=false;
+ checkWinner();
+ render();
+}
 
- if(e.skills.includes("heal") && e.currentHp<e.hp*0.55 && chance(0.45)){
-  const heal=25+e.rank*5;
-  e.currentHp=Math.min(e.hp,e.currentHp+heal);
-  battleLog(e.name+" использует лечение и восстанавливает "+heal+" здоровья.");
-  damage=0;
- }
+function damageEnemy(e,damage){
+ let reduced=Math.max(0,damage-e.def);
+ let absorbed=Math.min(e.shield,reduced);
+ e.shield-=absorbed;
+ reduced-=absorbed;
+ e.hp=Math.max(0,e.hp-reduced);
+}
 
- if(b.taunt>0){
-  b.taunt--;
-  action+=" по провокации героя";
- }
-
- if(damage>0){
-  damageHero(damage);
-  battleLog(e.name+" "+action+".");
- }
-
- if(b.counter>0 && damage>0){
-  damageEnemy(b.counter,"physical");
-  battleLog("Герой отвечает контратакой.");
-  b.counter=0;
- }
-
- if(h.hp<=0)return;
-
- if(e.currentHp>0)companionTurn();
-
- if(e.currentHp<=0){
-  winBattle();
-  return;
+function checkMine(){
+ const i=mines.findIndex(m=>m.x===current().x&&m.y===current().y&&m.owner!==turn);
+ if(i>=0){
+  damageEnemy(current(),mines[i].damage);
+  log("Боец наступил на мину!");
+  mines.splice(i,1);
+  checkWinner();
  }
 }
 
-/* =====================================================
-   9. ПОБЕДА И ПОРАЖЕНИЕ
-===================================================== */
-
-function winBattle(){
- const b=G.battle;
- if(!b?.active)return;
- b.active=false;
- const e=b.enemy;
- const h=G.hero;
-
- const coins=20+e.rank*15+rand(0,15);
- const xp=30+e.rank*25;
-
- G.coins+=coins;
- h.wins++;
- gainXP(xp);
-
- b.log.unshift("ПОБЕДА! Получено "+coins+" монет и "+xp+" опыта.");
-
- G.defeated[e.id]=(G.defeated[e.id]||0)+1;
-
- gainArchetypeXP(e.archetype,15);
- acquireArchetype(e);
-
- if(chance(0.45)){
-  const possible=ITEMS.filter(i=>i.slot!=="consumable" && i.quality<=e.quality);
-  const item=JSON.parse(JSON.stringify(possible[rand(0,possible.length-1)]));
-  item.id=item.id+"_drop_"+Date.now();
-  G.inventory.push(item);
-  b.log.unshift("Добыча: "+item.name+"!");
+function checkWinner(){
+ if(players[0].hp<=0||players[1].hp<=0){
+  gameOver=true;
+  const winner=players[0].hp>0?1:2;
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("winner").textContent=`🏆 Победил игрок ${winner}!`;
  }
-
- recruitEnemy(e);
-
- h.hp=Math.min(hpLimit(),h.hp);
- const c=activeCompanion();
- if(c)c.hp=Math.min(c.hp,companionStats(c).maxHp);
-
- note("Победа над "+e.name+".");
- saveGame();
- renderAll();
 }
 
-function hpLimit(){
- return heroMaxHp();
-}
+document.getElementById("endTurn").onclick=endTurn;
 
-function loseBattle(){
- const b=G.battle;
- if(!b?.active)return;
- b.active=false;
- G.hero.losses++;
- G.coins=Math.max(0,G.coins-10);
- G.hero.hp=Math.max(1,Math.floor(heroMaxHp()*0.35));
- battleLog("ПОРАЖЕНИЕ. Потеряно 10 монет. Герой отступает.");
- const c=activeCompanion();
- if(c)c.hp=Math.max(1,Math.floor(companionStats(c).maxHp*0.35));
- note("Поражение в бою.");
- saveGame();
- renderAll();
-}
-
-/* =====================================================
-   10. СНАРЯЖЕНИЕ
-===================================================== */
-
-function equipItem(id){
- const index=G.inventory.findIndex(x=>x.id===id);
- if(index<0)return;
- const item=G.inventory[index];
- if(!["weapon","armor","accessory"].includes(item.slot))return;
- const old=G.equipment[item.slot];
- if(old)G.inventory.push(old);
- G.equipment[item.slot]=item;
- G.inventory.splice(index,1);
- G.hero.hp=Math.min(heroMaxHp(),G.hero.hp);
- note("Экипирован предмет "+item.name+".");
- renderAll();
-}
-
-function unequip(slot){
- const item=G.equipment[slot];
- if(!item)return;
- G.inventory.push(item);
- G.equipment[slot]=null;
- renderAll();
-}
-
-function statDescription(stats){
- const names={attack:"Атака",armor:"Броня",hp:"Здоровье",strength:"Сила",agility:"Ловкость",intelligence:"Интеллект",magic:"Магия"};
- return Object.entries(stats).map(([k,v])=>names[k]+" +"+v).join(", ");
-}
-
-/* =====================================================
-   11. МАГАЗИН
-===================================================== */
-
-function buyItem(id){
- const item=ITEMS.find(x=>x.id===id);
- if(!item)return;
- if(G.coins<item.price)return alert("Недостаточно монет.");
- G.coins-=item.price;
- G.inventory.push(JSON.parse(JSON.stringify(item)));
- note("Куплен предмет "+item.name+".");
- renderAll();
-}
-
-function buyHealing(){
- const potion=ITEMS.find(x=>x.id==="potion");
- buyItem(potion.id);
-}
-
-/* =====================================================
-   12. ОТРИСОВКА ИНТЕРФЕЙСА
-===================================================== */
-
-function renderHero(){
- const el=document.getElementById("heroView");
- if(!G.hero){
-  el.innerHTML=`
-  <p>Создай персонажа, чтобы начать приключение.</p>
-  <label>Имя героя</label>
-  <input id="newName" maxlength="24" placeholder="Имя персонажа">
-  <button class="gold" onclick="createHero()">Создать героя</button>`;
-  document.getElementById("heroStats").innerHTML="Сначала создай героя.";
-  return;
+function endTurn(){
+ if(gameOver)return;
+ const p=current();
+ if(p.drone>0){
+  damageEnemy(enemy(),10);
+  p.drone--;
+  log("Боевой дрон нанёс 10 урона.");
  }
- const h=G.hero;
- const a=activeArch();
- el.innerHTML=`
- <div class="row">
-  <h3>${esc(h.name)}</h3>
-  <span class="gold">Уровень ${h.level}</span>
- </div>
- <div class="stat"><span>Здоровье</span><b>${h.hp}/${heroMaxHp()}</b></div>
- <div class="bar"><div class="fill hp" style="width:${100*h.hp/heroMaxHp()}%"></div></div>
- <div class="stat"><span>Опыт</span><b>${h.xp}/${h.level*100}</b></div>
- <div class="bar"><div class="fill xp" style="width:${100*h.xp/(h.level*100)}%"></div></div>
- <div class="stat"><span>Монеты</span><b class="quality4">${G.coins}</b></div>
- <div class="stat"><span>Победы</span><b>${h.wins}</b></div>
- <div class="stat"><span>Поражения</span><b>${h.losses}</b></div>
- <div class="stat"><span>Активный архетип</span><b>${a?a.name:"Не выбран"}</b></div>
- <div class="stat"><span>Спутники</span><b>${G.companions.length}/5</b></div>
- <div class="actions">
- <button onclick="restHero()">Отдохнуть · 20 монет</button>
- </div>`;
-
- const names={strength:"Сила",agility:"Ловкость",intelligence:"Интеллект",endurance:"Выносливость"};
- let html=`<p>Свободные очки: <b class="gold">${h.free}</b></p>`;
- for(const [key,name] of Object.entries(names)){
-  html+=`<div class="stat">
-   <span>${name}: <b>${h.stats[key]}</b> <small>(экипировка +${heroBonus(key)})</small></span>
-   <button onclick="allocate('${key}')" ${h.free<=0?"disabled":""}>+1</button>
-  </div>`;
+ if(p.burn>0){
+  p.hp=Math.max(0,p.hp-5);
+  p.burn--;
+  log(`${p.name} получает 5 урона от горения.`);
  }
- document.getElementById("heroStats").innerHTML=html;
-}
-
-function renderBattle(){
- const el=document.getElementById("battleView");
- const b=G.battle;
- if(!b){
-  el.innerHTML="Выбери противника на арене.";
-  document.getElementById("battleLog").innerHTML="Сражения ещё не было.";
-  return;
+ if(p.hp<=0){checkWinner();return;}
+ p.def=p.baseDef;
+ Object.keys(p.cooldowns).forEach(k=>{
+  if(p.cooldowns[k]>0)p.cooldowns[k]--;
+ });
+ turn=1-turn;
+ const next=current();
+ next.ap=5;
+ if(next.slow>0){
+  next.ap=3;
+  next.slow--;
+  log(`${next.name} замедлен и получает только 3 ОД.`);
  }
- const e=b.enemy;
- const h=G.hero;
- const c=activeCompanion();
- const arch=activeArch();
-
- let skills="";
- if(arch){
-  ARCHETYPES[arch.type].skills.forEach((s,i)=>{
-   const key=arch.id+"_"+s.id;
-   const cd=h.cooldowns[key]||0;
-   skills+=`<button onclick="useHeroSkill(${i})" ${!b.active||cd>0?"disabled":""}>${s.name}${cd>0?" · "+cd:""}</button>`;
-  });
- }else{
-  skills="<small>Победи противника, чтобы получить первый архетип.</small>";
- }
-
- el.innerHTML=`
- <div class="grid">
-  <div class="card">
-   <h3>Герой: ${esc(h.name)}</h3>
-   <p>Здоровье: ${h.hp}/${heroMaxHp()}</p>
-   <div class="bar"><div class="fill hp" style="width:${100*h.hp/heroMaxHp()}%"></div></div>
-   <p>Атака: ${12+heroStat("strength")*2+heroBonus("attack")}</p>
-  </div>
-  ${c?`<div class="card companion">
-   <h3>Спутник: ${esc(c.name)}</h3>
-   <p>Уровень ${c.level} · ${ARCHETYPES[c.archetype].name}</p>
-   <p>Здоровье: ${c.hp}/${companionStats(c).maxHp}</p>
-   <div class="bar"><div class="fill xp" style="width:${100*c.hp/companionStats(c).maxHp}%"></div></div>
-  </div>`:"<div class='card'><h3>Спутник</h3><p>Пока нет активного спутника.</p></div>"}
-  <div class="card enemy">
-   <h3>${e.name}</h3>
-   <p>Ранг ${e.rank} · ${ARCHETYPES[e.archetype].name}</p>
-   <p>Здоровье: ${e.currentHp}/${e.hp}</p>
-   <div class="bar"><div class="fill hp" style="width:${100*e.currentHp/e.hp}%"></div></div>
-   <p>Броня: ${e.armor} · Атака: ${e.attack}</p>
-  </div>
- </div>
- <hr>
- <h3>Действия героя</h3>
- <div class="actions">
-  <button class="gold" onclick="heroAttack()" ${!b.active?"disabled":""}>Обычная атака</button>
-  <button onclick="defendHero()" ${!b.active?"disabled":""}>Защита</button>
-  <button onclick="useBattlePotion()" ${!b.active||!G.inventory.some(x=>x.id==="potion")?"disabled":""}>Зелье</button>
- </div>
- <h3>Способности архетипа</h3>
- <div class="actions">${skills}</div>
- ${!b.active?`<button class="gold" onclick="G.battle=null;saveGame();renderAll()">Вернуться к противникам</button>`:""}
- `;
-
- document.getElementById("battleLog").innerHTML=b.log.map(x=>"<div>"+esc(x)+"</div>").join("");
+ selectedAbility=null;
+ moving=false;
+ document.getElementById("message").textContent="";
+ checkWinner();
+ render();
 }
 
-function renderCompanions(){
- const el=document.getElementById("companionView");
- if(!G.companions.length){
-  el.innerHTML="<p class='muted'>У тебя пока нет спутников. Некоторые противники могут присоединиться после победы над ними.</p>";
-  return;
- }
- el.innerHTML=G.companions.map(c=>{
-  const stats=companionStats(c);
-  const active=G.activeCompanion===c.id;
-  return `<div class="card companion">
-   <div class="row">
-    <h3>${esc(c.name)}</h3>
-    <span class="${QUALITY_COLOR[c.quality]}">${QUALITY[c.quality]}</span>
-   </div>
-   <p>${ARCHETYPES[c.archetype].name} · Уровень ${c.level}</p>
-   <div class="stat"><span>Здоровье</span><b>${c.hp}/${stats.maxHp}</b></div>
-   <div class="bar"><div class="fill hp" style="width:${100*c.hp/stats.maxHp}%"></div></div>
-   <div class="stat"><span>Атака</span><b>${stats.attack}</b></div>
-   <div class="stat"><span>Магия</span><b>${stats.magic}</b></div>
-   <div class="stat"><span>Броня</span><b>${stats.armor}</b></div>
-   <div class="stat"><span>Мастерство</span><b>${c.mastery}</b></div>
-   <p class="muted">Опыт: ${c.xp}/${c.level*70}</p>
-   <div class="actions">
-    <button ${active?"disabled":""} onclick="selectCompanion('${c.id}')">${active?"Активен":"Выбрать"}</button>
-    <button class="red" onclick="dismissCompanion('${c.id}')">Отпустить</button>
-   </div>
-  </div>`;
- }).join("");
-}
-
-function renderArchetypes(){
- const el=document.getElementById("archetypeView");
- if(!G.archetypes.length){
-  el.innerHTML="<p>Архетипов пока нет. Побеждай противников, чтобы получить их направления.</p>";
-  return;
- }
- el.innerHTML=G.archetypes.map(a=>{
-  const active=G.hero.selectedArchetype===a.id;
-  const data=ARCHETYPES[a.type];
-  return `<div class="card skill">
-   <div class="row">
-    <h3>${a.name}</h3>
-    <span class="${QUALITY_COLOR[a.quality]}">${QUALITY[a.quality]}</span>
-   </div>
-   <p>${data.description}</p>
-   <div class="stat"><span>Уровень архетипа</span><b>${a.level}</b></div>
-   <div class="stat"><span>Мастерство</span><b>${a.mastery}</b></div>
-   <div class="stat"><span>Получен от</span><b>${a.obtainedFrom}</b></div>
-   <p class="muted">Опыт: ${a.xp}/${a.level*80}</p>
-   <h3>Способности</h3>
-   ${data.skills.map(s=>`<div class="stat"><span>${s.name}</span><small>${s.description}</small></div>`).join("")}
-   <button ${active?"disabled":""} onclick="selectArchetype('${a.id}')">${active?"Выбран":"Выбрать архетип"}</button>
-   <p class="muted">Качество архетипа неизменно: его нельзя улучшить прокачкой.</p>
-  </div>`;
- }).join("");
-}
-
-function renderEquipment(){
- const names={weapon:"Оружие",armor:"Броня",accessory:"Аксессуар"};
- let html="";
- for(const slot of Object.keys(G.equipment)){
-  const item=G.equipment[slot];
-  html+=`<div class="card">
-   <div class="row"><b>${names[slot]}</b>${item?`<button onclick="unequip('${slot}')">Снять</button>`:""}</div>
-   ${item?`<p>${item.name}</p><p>${statDescription(item.stats)}</p>`:"<p class='muted'>Не экипировано.</p>"}
-  </div>`;
- }
- document.getElementById("equipmentView").innerHTML=html;
-}
-
-function renderInventory(){
- const el=document.getElementById("inventoryView");
- if(!G.inventory.length){
-  el.innerHTML="<p class='muted'>Инвентарь пуст.</p>";
-  return;
- }
- el.innerHTML=G.inventory.map(item=>{
-  return `<div class="card">
-   <div class="row">
-    <b>${item.name}</b>
-    <span class="${QUALITY_COLOR[item.quality]}">${QUALITY[item.quality]}</span>
-   </div>
-   <p>${item.desc}</p>
-   <p>${statDescription(item.stats)}</p>
-   ${item.slot==="consumable"?
-   `<button onclick="useInventoryPotion('${item.id}')">Использовать</button>`:
-   `<button onclick="equipItem('${item.id}')">Экипировать</button>`}
-  </div>`;
- }).join("");
-}
-
-function useInventoryPotion(id){
- const index=G.inventory.findIndex(x=>x.id===id);
- if(index<0||!G.hero)return;
- const item=G.inventory[index];
- G.hero.hp=Math.min(heroMaxHp(),G.hero.hp+item.stats.heal);
- G.inventory.splice(index,1);
- note("Использовано лечебное зелье.");
- renderAll();
-}
-
-function renderShop(){
- document.getElementById("shopView").innerHTML=
- `<p>Монеты: <b class="quality4">${G.coins}</b></p>`+
- ITEMS.map(item=>`
- <div class="card">
-  <div class="row">
-   <b>${item.name}</b>
-   <span class="${QUALITY_COLOR[item.quality]}">${QUALITY[item.quality]}</span>
-  </div>
-  <p>${item.desc}</p>
-  <p>${statDescription(item.stats)}</p>
-  <div class="row">
-   <b class="quality4">${item.price} монет</b>
-   <button onclick="buyItem('${item.id}')">Купить</button>
-  </div>
- </div>`).join("");
-}
-
-function renderHistory(){
- document.getElementById("historyView").innerHTML=
- G.history.length?G.history.map(x=>"<div>"+esc(x)+"</div>").join(""):"История пока пуста.";
-}
-
-function renderAll(){
- renderHero();
- renderEnemies();
- renderBattle();
- renderCompanions();
- renderArchetypes();
- renderEquipment();
- renderInventory();
- renderShop();
- renderHistory();
-}
-
-/* =====================================================
-   13. НОВАЯ ИГРА
-===================================================== */
-
-function resetGame(){
- if(!confirm("Удалить весь прогресс и начать заново?"))return;
- localStorage.removeItem(SAVE_KEY);
- G=newState();
- renderAll();
- showPage("hero");
-}
-
-renderAll();
 </script>
 </body>
 </html>
