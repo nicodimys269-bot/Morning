@@ -3,216 +3,220 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arena of Legends</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#10131c;color:#eee;
- font-family:Arial,sans-serif;padding:14px;
-}
-h1{text-align:center;color:#e6b85c;margin:8px}
-h2{color:#e6b85c}
-.panel{
- background:#1c2230;border:1px solid #39445b;
- border-radius:12px;padding:14px;margin:12px auto;
- max-width:850px;
-}
-button{
- background:#34435c;color:white;border:1px solid #657b9e;
- border-radius:8px;padding:10px;margin:4px;
- font-size:14px;cursor:pointer;
-}
-button:disabled{opacity:.35}
-button.selected{background:#a47732;border-color:#ffd477}
-button.primary{background:#91652b}
-button.danger{background:#823c3c}
+body{margin:0;padding:12px;background:#10141e;color:#eee;font-family:Arial,sans-serif}
+h1,h2{color:#e8bd68;text-align:center}
+h1{font-size:25px}
+h2{font-size:20px}
+.panel{max-width:900px;margin:12px auto;padding:14px;background:#1c2433;border:1px solid #3d4b65;border-radius:12px}
+button{background:#34445e;color:#fff;border:1px solid #667b9b;border-radius:8px;padding:10px;margin:3px;font-size:14px;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.selected,.active{background:#85602d;border-color:#f0c66e}
+.primary{background:#86602b}
+.danger{background:#823e42}
+.hidden{display:none!important}
 .classes,.skills{display:flex;flex-wrap:wrap;gap:7px}
-.class-card{
- flex:1;min-width:130px;background:#252e40;
- border:1px solid #4b5870;border-radius:10px;padding:10px;
-}
-.class-card h3{margin:5px 0;color:#e6c47c}
-.small{font-size:12px;color:#aebbd0}
-#board{
- display:grid;grid-template-columns:repeat(7,1fr);
- gap:4px;max-width:490px;margin:12px auto;
-}
-.cell{
- aspect-ratio:1;background:#303b4e;border:1px solid #52617a;
- border-radius:5px;display:flex;align-items:center;
- justify-content:center;font-size:clamp(20px,5vw,30px);
- cursor:pointer;position:relative;min-width:0;
-}
-.cell:hover{background:#465570}
-.cell.p1{background:#344d70}
-.cell.p2{background:#704044}
-.cell.target{outline:3px solid #e7c05e}
-.cell.range{background:#536044}
-.cell .hp{
- position:absolute;bottom:2px;font-size:9px;color:white;
-}
-.status{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
-.stat{
- background:#252e40;border-radius:8px;padding:9px;
- flex:1;min-width:120px;text-align:center;
-}
-#log{
- max-height:150px;overflow-y:auto;font-size:13px;
- background:#111722;padding:10px;border-radius:8px;
-}
-#message{text-align:center;color:#f1ce7a;min-height:24px}
-.skill{
- background:#252e40;border:1px solid #53617a;
- border-radius:8px;padding:9px;margin:4px;
- text-align:left;flex:1;min-width:145px;
-}
-.skill.active{border:2px solid #e6b85c;background:#39445a}
-.hidden{display:none}
-.bar{height:9px;background:#111;border-radius:8px;overflow:hidden;margin-top:5px}
+.class-card,.skill{flex:1;min-width:140px;background:#273348;border:1px solid #52627e;border-radius:9px;padding:10px;text-align:left}
+.class-card h3{color:#f0cc83;margin:5px 0}
+.small{font-size:12px;color:#b5c1d3;line-height:1.5}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:490px;margin:14px auto}
+.cell{aspect-ratio:1;min-width:0;background:#303d52;border:1px solid #52617b;border-radius:5px;display:flex;align-items:center;justify-content:center;position:relative;font-size:clamp(20px,5vw,31px);cursor:pointer}
+.cell.p1{background:#304e75}
+.cell.p2{background:#714047}
+.cell.summon{background:#47543f}
+.cell.target{outline:3px solid #f1c75d}
+.cell.range{background:#536c4b}
+.cell .hp{position:absolute;bottom:1px;font-size:9px;color:white}
+.status{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;min-width:135px;background:#283448;padding:10px;border-radius:8px;text-align:center;font-size:13px}
+.bar{height:8px;background:#10141e;border-radius:8px;margin-top:5px;overflow:hidden}
 .bar span{display:block;height:100%;background:#c65353}
+#message{text-align:center;color:#f1ce7a;min-height:24px;margin:8px}
+#log{max-height:170px;overflow:auto;background:#111722;padding:10px;border-radius:8px;font-size:13px;line-height:1.6}
+.skill{min-width:155px}
+.skill b{color:#f1d18d}
+.skill.active{border:2px solid #f0c66e}
+.controls{text-align:center}
 </style>
 </head>
 <body>
 
 <h1>⚔ ARENA OF LEGENDS</h1>
+
 <div id="setup" class="panel">
- <h2>Выбор бойцов</h2>
- <p>Игрок 1 выбирает класс:</p>
- <div id="classes1" class="classes"></div>
- <p>Игрок 2 выбирает класс:</p>
- <div id="classes2" class="classes"></div>
- <div id="skillSetup" class="hidden">
-  <h2 id="chooseTitle">Выбор способностей</h2>
-  <p class="small">Выберите ровно 4 способности для своего бойца.</p>
-  <div id="skillList" class="skills"></div>
-  <p id="chosenCount">Выбрано: 0 / 4</p>
-  <button class="primary" id="confirmSkills">Подтвердить выбор</button>
- </div>
- <p id="setupMessage"></p>
+<h2>Выбор бойцов</h2>
+<p>Игрок 1 выбирает класс:</p>
+<div id="classes1" class="classes"></div>
+<p>Игрок 2 выбирает класс:</p>
+<div id="classes2" class="classes"></div>
+
+<div id="skillSetup" class="hidden">
+<h2 id="chooseTitle"></h2>
+<p class="small">Выберите ровно 4 способности. У каждого класса свой набор.</p>
+<div id="skillList" class="skills"></div>
+<p id="chosenCount">Выбрано: 0 / 4</p>
+<button id="confirmSkills" class="primary">Подтвердить выбор</button>
+</div>
+<p id="setupMessage"></p>
 </div>
 
 <div id="game" class="hidden">
- <div class="panel">
-  <div class="status">
-   <div class="stat" id="player1Info"></div>
-   <div class="stat" id="player2Info"></div>
-  </div>
-  <h2 id="turnTitle" style="text-align:center"></h2>
-  <div id="message"></div>
-  <div style="text-align:center">
-   <button id="moveButton">🚶 Перемещение</button>
-   <button id="endTurn" class="primary">Завершить ход</button>
-  </div>
- </div>
+<div class="panel">
+<div class="status">
+<div class="stat" id="player1Info"></div>
+<div class="stat" id="player2Info"></div>
+</div>
+<h2 id="turnTitle"></h2>
+<div id="message"></div>
+<div class="controls">
+<button id="moveButton">🚶 Перемещение — 1 ОД</button>
+<button id="endTurn" class="primary">Завершить ход</button>
+</div>
+</div>
 
- <div class="panel">
-  <h2>Поле боя</h2>
-  <div id="board"></div>
-  <p class="small" style="text-align:center">
-   Нажмите на соседнюю клетку для перемещения или выберите цель способности.
-  </p>
- </div>
+<div class="panel">
+<h2>Поле боя</h2>
+<div id="board"></div>
+<p class="small" style="text-align:center">
+Синие клетки — игрок 1. Красные — игрок 2. Призванные существа занимают отдельные клетки.
+Расстояние считается по горизонтали и вертикали.
+</p>
+</div>
 
- <div class="panel">
-  <h2>Способности текущего бойца</h2>
-  <div id="battleSkills" class="skills"></div>
- </div>
+<div class="panel">
+<h2>Способности бойца</h2>
+<div id="battleSkills" class="skills"></div>
+</div>
 
- <div class="panel">
-  <h2>Журнал боя</h2>
-  <div id="log"></div>
- </div>
+<div class="panel">
+<h2>Журнал боя</h2>
+<div id="log"></div>
+</div>
 </div>
 
 <div id="result" class="panel hidden" style="text-align:center">
- <h1 id="winner"></h1>
- <p>Бой завершён!</p>
- <button class="primary" onclick="location.reload()">Новый бой</button>
+<h1 id="winner"></h1>
+<p>Бой завершён!</p>
+<button class="primary" onclick="location.reload()">Начать новый бой</button>
 </div>
 
 <script>
+const SIZE=7;
+const MAX_AP=5;
+
 const classes={
  warrior:{
-  name:"Воин",icon:"⚔️",hp:120,def:8,
-  description:"Ближний бой. Высокая защита и мощные удары.",
+  name:"Воин",icon:"⚔️",hp:135,def:8,
+  description:"Ближний боец. Высокое здоровье, защита и сильные удары.",
   skills:[
-   {id:"strike",name:"Быстрый удар",cost:1,range:1,damage:13,cd:0,desc:"Быстрая атака."},
-   {id:"heavy",name:"Сокрушительный удар",cost:3,range:1,damage:30,cd:1,desc:"Мощный удар."},
-   {id:"charge",name:"Рывок",cost:2,range:3,damage:12,cd:1,desc:"Перемещение к противнику с атакой."},
-   {id:"guard",name:"Железная защита",cost:2,range:0,damage:0,cd:2,desc:"Получает щит на 30 единиц."},
-   {id:"sweep",name:"Размашистый удар",cost:3,range:1,damage:20,cd:2,desc:"Сильная атака."},
-   {id:"warcry",name:"Боевой клич",cost:2,range:0,damage:0,cd:3,desc:"Увеличивает защиту на 5."}
+   {id:"quick",name:"Быстрый удар",cost:1,range:1,damage:10,cd:0,target:"enemy",desc:"Недорогая атака вблизи."},
+   {id:"heavy",name:"Тяжёлый удар",cost:2,range:1,damage:23,cd:1,target:"enemy",desc:"Сильная атака в ближнем бою."},
+   {id:"crush",name:"Сокрушение",cost:3,range:1,damage:34,cd:2,target:"enemy",desc:"Мощный удар с большой затратой действий."},
+   {id:"charge",name:"Боевой рывок",cost:2,range:3,damage:16,cd:2,target:"enemy",desc:"Подходит к врагу и наносит урон."},
+   {id:"guard",name:"Железная защита",cost:2,range:0,damage:0,cd:2,target:"self",desc:"Получает щит на 30 единиц."},
+   {id:"roar",name:"Боевой клич",cost:2,range:0,damage:0,cd:3,target:"self",desc:"Увеличивает защиту на 4 до конца следующего хода."},
+   {id:"wolf",name:"Призыв волка",cost:3,range:0,damage:0,cd:3,target:"self",summon:"wolf",desc:"Призывает быстрого волка."},
+   {id:"golem",name:"Каменный голем",cost:4,range:0,damage:0,cd:4,target:"self",summon:"golem",desc:"Призывает медленного и живучего голема."}
   ]
  },
  techno:{
-  name:"Техномаг",icon:"🤖",hp:100,def:5,
-  description:"Технологии, ловушки и дистанционные атаки.",
+  name:"Техномаг",icon:"🤖",hp:105,def:5,
+  description:"Средняя дистанция. Энергетическое оружие, роботы и ловушки.",
   skills:[
-   {id:"shot",name:"Энергетический выстрел",cost:1,range:5,damage:14,cd:0,desc:"Дальняя атака."},
-   {id:"pulse",name:"Импульс",cost:3,range:3,damage:25,cd:1,desc:"Сильный энергетический удар."},
-   {id:"drone",name:"Боевой дрон",cost:3,range:0,damage:0,cd:3,desc:"Наносит 10 урона в конце хода."},
-   {id:"shield",name:"Энергобарьер",cost:2,range:0,damage:0,cd:2,desc:"Создаёт щит на 35 единиц."},
-   {id:"hack",name:"Перегрузка",cost:2,range:4,damage:8,cd:2,desc:"Снижает защиту врага на 3."},
-   {id:"mine",name:"Мина",cost:2,range:3,damage:20,cd:2,desc:"Устанавливает мину на клетке врага."}
+   {id:"shot",name:"Энергетический выстрел",cost:1,range:3,damage:11,cd:0,target:"enemy",desc:"Базовая атака средней дальности."},
+   {id:"pulse",name:"Импульсная пушка",cost:2,range:4,damage:20,cd:1,target:"enemy",desc:"Мощный энергетический выстрел."},
+   {id:"overload",name:"Перегрузка",cost:3,range:3,damage:25,cd:2,target:"enemy",effect:"stun",desc:"Наносит урон и оглушает на один ход."},
+   {id:"hack",name:"Взлом защиты",cost:2,range:4,damage:7,cd:2,target:"enemy",effect:"weaken",desc:"Наносит урон и снижает защиту врага."},
+   {id:"barrier",name:"Энергобарьер",cost:2,range:0,damage:0,cd:2,target:"self",shield:28,desc:"Создаёт энергетический щит."},
+   {id:"drone",name:"Боевой дрон",cost:3,range:0,damage:0,cd:3,target:"self",summon:"drone",desc:"Призывает стреляющего робота."},
+   {id:"guardbot",name:"Защитный робот",cost:3,range:0,damage:0,cd:3,target:"self",summon:"guardbot",desc:"Робот защищает владельца."},
+   {id:"mine",name:"Мина",cost:2,range:3,damage:0,cd:2,target:"cell",desc:"Устанавливает мину на свободную клетку."}
   ]
  },
  mage:{
-  name:"Заклинатель",icon:"🔮",hp:85,def:3,
-  description:"Магия, контроль и разрушительные заклинания.",
+  name:"Заклинатель",icon:"🔮",hp:85,def:2,
+  description:"Дальняя магия. Высокий урон и контроль, но слабая защита.",
   skills:[
-   {id:"magic",name:"Магическая стрела",cost:1,range:6,damage:13,cd:0,desc:"Дальняя магическая атака."},
-   {id:"fire",name:"Огненный шар",cost:3,range:4,damage:27,cd:2,desc:"Мощный огненный удар."},
-   {id:"slow",name:"Замедление",cost:2,range:5,damage:5,cd:2,desc:"Враг теряет 2 очка действий в следующем ходу."},
-   {id:"blink",name:"Пространственный скачок",cost:2,range:4,damage:0,cd:2,desc:"Телепортация на выбранную клетку."},
-   {id:"drain",name:"Поглощение жизни",cost:3,range:3,damage:18,cd:2,desc:"Наносит урон и восстанавливает здоровье."},
-   {id:"meteor",name:"Метеор",cost:4,range:5,damage:38,cd:3,desc:"Очень мощная атака."}
+   {id:"arrow",name:"Магическая стрела",cost:1,range:6,damage:8,cd:0,target:"enemy",desc:"Быстрая дальняя атака."},
+   {id:"fire",name:"Огненный шар",cost:2,range:5,damage:19,cd:1,target:"enemy",effect:"burn",desc:"Наносит урон и поджигает врага."},
+   {id:"ice",name:"Ледяное копьё",cost:3,range:7,damage:24,cd:2,target:"enemy",effect:"slow",desc:"Наносит урон и замедляет врага."},
+   {id:"lightning",name:"Молния",cost:3,range:6,damage:27,cd:2,target:"enemy",desc:"Мощная дальняя атака."},
+   {id:"meteor",name:"Метеор",cost:4,range:7,damage:38,cd:3,target:"enemy",desc:"Очень сильная атака."},
+   {id:"blink",name:"Пространственный скачок",cost:2,range:5,damage:0,cd:2,target:"cell",teleport:true,desc:"Телепортируется на свободную клетку."},
+   {id:"fireelemental",name:"Огненный элементаль",cost:3,range:0,damage:0,cd:3,target:"self",summon:"elemental",desc:"Призывает атакующего элементаля."},
+   {id:"shadow",name:"Теневой демон",cost:3,range:0,damage:0,cd:3,target:"self",summon:"shadow",desc:"Призывает быстрого демона."}
   ]
  }
 };
 
+const summonTypes={
+ wolf:{name:"Волк",icon:"🐺",hp:30,def:1,damage:11,range:1,step:2,description:"Быстрый ближний боец."},
+ golem:{name:"Голем",icon:"🗿",hp:65,def:5,damage:13,range:1,step:1,description:"Медленный и крепкий."},
+ drone:{name:"Дрон",icon:"🛸",hp:24,def:1,damage:10,range:3,step:1,description:"Стреляет на расстоянии."},
+ guardbot:{name:"Защитный робот",icon:"🛡️",hp:42,def:3,damage:7,range:1,step:1,description:"Защищает хозяина."},
+ elemental:{name:"Элементаль",icon:"🔥",hp:28,def:1,damage:14,range:2,step:1,description:"Магический атакующий."},
+ shadow:{name:"Теневой демон",icon:"👹",hp:25,def:1,damage:12,range:1,step:2,description:"Быстро преследует врага."}
+};
+
 let players=[];
+let summons=[];
+let mines=[];
 let turn=0;
-let phase="class";
 let choosingPlayer=0;
-let selectedSkills=[];
+let chosen=[];
 let selectedAbility=null;
 let moving=false;
 let gameOver=false;
 let logs=[];
-let mines=[];
-let boardSize=7;
+let nextSummonId=1;
 
-function classButtons(player){
- const box=document.getElementById("classes"+player);
+function log(message){
+ logs.unshift(message);
+ document.getElementById("log").innerHTML=logs.slice(0,40).map(x=>`<div>• ${x}</div>`).join("");
+}
+
+function distance(a,b){
+ return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+}
+function current(){return players[turn]}
+function enemy(){return players[1-turn]}
+function occupied(x,y,ignore=null){
+ if(players.some(p=>p.x===x&&p.y===y))return true;
+ return summons.some(s=>s.id!==ignore&&s.x===x&&s.y===y);
+}
+function inBounds(x,y){return x>=0&&y>=0&&x<SIZE&&y<SIZE}
+
+function classButtons(n){
+ const box=document.getElementById("classes"+n);
  box.innerHTML="";
- Object.keys(classes).forEach(key=>{
-  const c=classes[key];
+ Object.entries(classes).forEach(([key,c])=>{
   const b=document.createElement("button");
   b.className="class-card";
   b.innerHTML=`<h3>${c.icon} ${c.name}</h3>
-  <b>❤️ ${c.hp}</b> · 🛡 ${c.def}<p class="small">${c.description}</p>`;
-  b.onclick=()=>chooseClass(player,key);
+   ❤️ ${c.hp} · 🛡 ${c.def}
+   <p class="small">${c.description}</p>`;
+  b.onclick=()=>chooseClass(n,key);
   box.appendChild(b);
  });
 }
-
 classButtons(1);
 classButtons(2);
 
-function chooseClass(player,key){
- if(players[player-1])return;
+function chooseClass(n,key){
+ if(players[n-1])return;
  const c=classes[key];
- players[player-1]={
+ players[n-1]={
   classKey:key,name:c.name,icon:c.icon,
-  maxHp:c.hp,hp:c.hp,def:c.def,baseDef:c.def,
-  x:player===1?0:6,y:player===1?3:3,
-  skills:[],cooldowns:{},ap:5,shield:0,
-  burn:0,slow:0,drone:0,weak:0
+  hp:c.hp,maxHp:c.hp,def:c.def,baseDef:c.def,
+  x:n===1?0:6,y:3,ap:5,shield:0,
+  skills:[],cooldowns:{},burn:0,slow:0,stun:0,
+  defenseBoost:0
  };
- document.getElementById("classes"+player).innerHTML=
- `<div class="class-card"><h3>${c.icon} ${c.name}</h3>
- ❤️ ${c.hp} · 🛡 ${c.def}</div>`;
+ document.getElementById("classes"+n).innerHTML=
+ `<div class="class-card"><h3>${c.icon} ${c.name}</h3>❤️ ${c.hp} · 🛡 ${c.def}</div>`;
  if(players[0]&&players[1]){
   choosingPlayer=0;
   showSkillSelection();
@@ -221,50 +225,45 @@ function chooseClass(player,key){
 
 function showSkillSelection(){
  document.getElementById("skillSetup").classList.remove("hidden");
- selectedSkills=[];
  const p=players[choosingPlayer];
- document.getElementById("chooseTitle").textContent=
- `Игрок ${choosingPlayer+1}: выберите 4 способности`;
+ chosen=[];
+ document.getElementById("chooseTitle").textContent=`Игрок ${choosingPlayer+1}: выберите 4 способности`;
+ document.getElementById("chosenCount").textContent="Выбрано: 0 / 4";
  const list=document.getElementById("skillList");
  list.innerHTML="";
  classes[p.classKey].skills.forEach(s=>{
   const b=document.createElement("button");
   b.className="skill";
   b.innerHTML=`<b>${s.name}</b><br>
-  <span class="small">${s.desc}</span><br>
-  ⚡ ${s.cost} ОД · Дальность: ${s.range} · Урон: ${s.damage}`;
+   <span class="small">${s.desc}<br>
+   ⚡ ${s.cost} ОД · Дальность ${s.range} · Урон ${s.damage}
+   ${s.summon?"<br>Призыв существа":""}</span>`;
   b.onclick=()=>{
-   if(selectedSkills.includes(s.id)){
-    selectedSkills=selectedSkills.filter(x=>x!==s.id);
+   if(chosen.includes(s.id)){
+    chosen=chosen.filter(x=>x!==s.id);
     b.classList.remove("active");
-   }else if(selectedSkills.length<4){
-    selectedSkills.push(s.id);
+   }else if(chosen.length<4){
+    chosen.push(s.id);
     b.classList.add("active");
    }
-   document.getElementById("chosenCount").textContent=
-    `Выбрано: ${selectedSkills.length} / 4`;
+   document.getElementById("chosenCount").textContent=`Выбрано: ${chosen.length} / 4`;
   };
   list.appendChild(b);
  });
- document.getElementById("chosenCount").textContent="Выбрано: 0 / 4";
  document.getElementById("confirmSkills").onclick=confirmSkills;
 }
 
 function confirmSkills(){
- if(selectedSkills.length!==4){
-  document.getElementById("setupMessage").textContent=
-   "Нужно выбрать ровно 4 способности.";
+ if(chosen.length!==4){
+  document.getElementById("setupMessage").textContent="Выберите ровно 4 способности.";
   return;
  }
- players[choosingPlayer].skills=selectedSkills.map(id=>
-  classes[players[choosingPlayer].classKey].skills.find(s=>s.id===id)
- );
+ const p=players[choosingPlayer];
+ p.skills=chosen.map(id=>classes[p.classKey].skills.find(s=>s.id===id));
  if(choosingPlayer===0){
   choosingPlayer=1;
   showSkillSelection();
- }else{
-  startGame();
- }
+ }else startGame();
 }
 
 function startGame(){
@@ -272,18 +271,25 @@ function startGame(){
  document.getElementById("game").classList.remove("hidden");
  turn=0;
  render();
- log("Бой начинается! Игрок 1 делает первый ход.");
+ log("Бой начинается! Игрок 1 ходит первым.");
 }
 
-function log(text){
- logs.unshift(text);
- document.getElementById("log").innerHTML=logs.slice(0,35)
-  .map(x=>`<div>• ${x}</div>`).join("");
+function playerInfo(p,n){
+ const effects=[
+  p.burn>0?"🔥 Горение":"",
+  p.slow>0?"🐌 Замедление":"",
+  p.stun>0?"💫 Оглушение":"",
+  p.defenseBoost>0?"🛡 Усиленная защита":""
+ ].filter(Boolean).join(" ");
+ const owned=summons.filter(s=>s.owner===n-1);
+ return `<b>Игрок ${n}: ${p.icon} ${p.name}</b>
+ <div>❤️ ${p.hp}/${p.maxHp}</div>
+ <div class="bar"><span style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></span></div>
+ <div>🛡 Защита: ${p.def} · Щит: ${p.shield}</div>
+ <div>⚡ ОД: ${p.ap}</div>
+ <div>Призывы: ${owned.length}/2</div>
+ <div class="small">${effects}</div>`;
 }
-
-function current(){return players[turn]}
-function enemy(){return players[1-turn]}
-function distance(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
 
 function render(){
  if(gameOver)return;
@@ -296,38 +302,30 @@ function render(){
  renderSkills();
 }
 
-function playerInfo(p,n){
- return `<b>Игрок ${n}: ${p.icon} ${p.name}</b>
- <div>❤️ ${p.hp} / ${p.maxHp}</div>
- <div class="bar"><span style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></span></div>
- <div>🛡 Защита: ${p.def} · Щит: ${p.shield}</div>
- <div>⚡ Действия: ${p.ap}</div>
- ${p.burn>0?"🔥 Горение ":""}${p.slow>0?"🐌 Замедление ":""}${p.drone>0?"🤖 Дрон ":""}`;
-}
-
 function renderBoard(){
  const board=document.getElementById("board");
  board.innerHTML="";
- for(let y=0;y<boardSize;y++){
-  for(let x=0;x<boardSize;x++){
+ for(let y=0;y<SIZE;y++){
+  for(let x=0;x<SIZE;x++){
    const cell=document.createElement("div");
    cell.className="cell";
-   const p1=players[0],p2=players[1];
-   let occupant=null;
-   if(p1.x===x&&p1.y===y)occupant={p:p1,n:1};
-   if(p2.x===x&&p2.y===y)occupant={p:p2,n:2};
-   if(occupant){
-    cell.classList.add("p"+occupant.n);
-    cell.innerHTML=`${occupant.p.icon}<span class="hp">${occupant.p.hp}</span>`;
-   }else{
-    const mine=mines.find(m=>m.x===x&&m.y===y);
-    if(mine)cell.textContent="💣";
+   const pi=players.findIndex(p=>p.x===x&&p.y===y);
+   const si=summons.findIndex(s=>s.x===x&&s.y===y);
+   const mine=mines.find(m=>m.x===x&&m.y===y);
+   if(pi>=0){
+    const p=players[pi];
+    cell.classList.add("p"+(pi+1));
+    cell.innerHTML=`${p.icon}<span class="hp">${p.hp}</span>`;
+   }else if(si>=0){
+    const s=summons[si];
+    cell.classList.add("summon");
+    cell.innerHTML=`${s.icon}<span class="hp">${s.hp}</span>`;
+   }else if(mine){
+    cell.textContent="💣";
    }
-   if(selectedAbility&&occupant&&occupant.n===2-turn&&
-      distance(current(),occupant.p)<=selectedAbility.range)
-      cell.classList.add("target");
-   if(moving&&!occupant&&distance(current(),{x,y})===1)
-      cell.classList.add("range");
+   if(selectedAbility&&selectedAbility.target==="enemy"&&pi===1-turn&&distance(current(),{x,y})<=selectedAbility.range)cell.classList.add("target");
+   if(selectedAbility&&["cell"].includes(selectedAbility.target)&&!occupied(x,y)&&distance(current(),{x,y})<=selectedAbility.range)cell.classList.add("target");
+   if(moving&&!occupied(x,y)&&distance(current(),{x,y})===1)cell.classList.add("range");
    cell.onclick=()=>cellClick(x,y);
    board.appendChild(cell);
   }
@@ -343,14 +341,12 @@ function renderSkills(){
   b.className="skill"+(selectedAbility?.id===s.id?" active":"");
   b.disabled=cd>0||current().ap<s.cost;
   b.innerHTML=`<b>${s.name}</b><br>
-   <span class="small">⚡ ${s.cost} ОД · Дальность ${s.range}
-   · Урон ${s.damage}<br>
+   <span class="small">⚡ ${s.cost} ОД · Дальность ${s.range} · Урон ${s.damage}<br>
    ${cd>0?"Перезарядка: "+cd+" х.":s.desc}</span>`;
   b.onclick=()=>{
    selectedAbility=s;
    moving=false;
-   document.getElementById("message").textContent=
-    `Выбрана способность: ${s.name}. Выберите цель на поле.`;
+   document.getElementById("message").textContent=`Выбрано: ${s.name}. Выберите цель на поле.`;
    render();
   };
   box.appendChild(b);
@@ -360,25 +356,24 @@ function renderSkills(){
 function cellClick(x,y){
  if(gameOver)return;
  const p=current(),e=enemy();
- const isEnemy=e.x===x&&e.y===y;
- const isSelf=p.x===x&&p.y===y;
+ const playerIndex=players.findIndex(a=>a.x===x&&a.y===y);
  if(selectedAbility){
   useAbility(x,y);
   return;
  }
  if(moving){
-  if(!isEnemy&&!isSelf&&distance(p,{x,y})===1&&p.ap>=1){
+  if(!occupied(x,y)&&distance(p,{x,y})===1&&p.ap>=1){
    p.x=x;p.y=y;p.ap--;
    moving=false;
-   log(`Игрок ${turn+1} переместился.`);
-   checkMine();
+   log(`${p.name} переместился.`);
+   triggerMine(p);
+   checkWinner();
    render();
   }
   return;
  }
- if(isEnemy){
-  document.getElementById("message").textContent=
-   `Противник на расстоянии ${distance(p,e)} клеток.`;
+ if(playerIndex===1-turn){
+  document.getElementById("message").textContent=`Противник на расстоянии ${distance(p,e)} клеток.`;
  }
 }
 
@@ -386,107 +381,266 @@ document.getElementById("moveButton").onclick=()=>{
  if(current().ap<1)return;
  selectedAbility=null;
  moving=true;
- document.getElementById("message").textContent=
-  "Выберите соседнюю свободную клетку для перемещения.";
+ document.getElementById("message").textContent="Выберите соседнюю свободную клетку.";
  render();
 };
 
 function useAbility(x,y){
  const p=current(),e=enemy(),s=selectedAbility;
- const self=s.range===0;
- const targetIsSelf=x===p.x&&y===p.y;
- const targetIsEnemy=x===e.x&&y===e.y;
- if(self&&!targetIsSelf){
-  document.getElementById("message").textContent="Эта способность применяется на себя.";
-  return;
- }
- if(!self&&!targetIsEnemy&&s.id!=="blink"){
-  document.getElementById("message").textContent="Выберите противника.";
-  return;
- }
- if(s.id==="blink"&&(x===e.x&&y===e.y)){
-  document.getElementById("message").textContent="Нельзя телепортироваться на противника.";
-  return;
- }
- const d=distance(p,{x,y});
- if(s.id==="blink"){
-  if(d>s.range||x<0||x>6||y<0||y>6)return;
- }else if(!self&&d>s.range){
-  document.getElementById("message").textContent="Цель слишком далеко.";
-  return;
- }
  if(p.ap<s.cost)return;
  if((p.cooldowns[s.id]||0)>0)return;
 
- p.ap-=s.cost;
- p.cooldowns[s.id]=s.cd;
+ const d=distance(p,{x,y});
+ const playerIndex=players.findIndex(a=>a.x===x&&a.y===y);
+ const targetIsEnemy=playerIndex===1-turn;
+ const targetIsSelf=playerIndex===turn;
+ const targetSummon=summons.find(a=>a.x===x&&a.y===y);
 
- if(s.id==="guard"||s.id==="shield"){
-  p.shield+=s.id==="guard"?30:35;
-  log(`${p.name} активировал защиту.`);
+ if(s.target==="self"&&!targetIsSelf){
+  message("Эта способность применяется на себя.");
+  return;
  }
- else if(s.id==="warcry"){
-  p.def+=5;
-  log(`${p.name} усилил свою защиту.`);
+ if(s.target==="enemy"&&!targetIsEnemy){
+  message("Нужно выбрать противника.");
+  return;
  }
- else if(s.id==="blink"){
+ if(s.target==="cell"){
+  if(d>s.range||!inBounds(x,y)||occupied(x,y)){
+   message("Выберите свободную клетку в пределах дальности.");
+   return;
+  }
+ }
+ if(s.target==="enemy"&&d>s.range){
+  message("Противник слишком далеко.");
+  return;
+ }
+ if(s.target==="self"&&d!==0)return;
+
+ if(s.summon){
+  const owned=summons.filter(a=>a.owner===turn);
+  if(owned.length>=2){
+   message("У вас уже два призванных существа.");
+   return;
+  }
+  const spot=findFreeNear(p);
+  if(!spot){
+   message("Рядом нет свободной клетки для призыва.");
+   return;
+  }
+  createSummon(s.summon,turn,spot.x,spot.y);
+  spend(p,s);
+  log(`${p.name} призвал: ${summonTypes[s.summon].name}.`);
+  finishAction();
+  return;
+ }
+
+ if(s.teleport){
   p.x=x;p.y=y;
+  spend(p,s);
   log(`${p.name} использовал пространственный скачок.`);
+  triggerMine(p);
+  finishAction();
+  return;
  }
- else if(s.id==="drone"){
-  p.drone=3;
-  log(`${p.name} призвал боевого дрона.`);
+
+ if(s.id==="mine"){
+  mines.push({x,y,owner:turn,damage:24});
+  spend(p,s);
+  log(`${p.name} установил мину.`);
+  finishAction();
+  return;
  }
- else if(s.id==="mine"){
-  mines.push({x:e.x,y:e.y,owner:turn,damage:20});
-  log(`${p.name} установил мину под противником.`);
+
+ if(s.target==="self"){
+  if(s.shield){
+   p.shield+=s.shield;
+   log(`${p.name} получил щит на ${s.shield}.`);
+  }
+  if(s.id==="roar"){
+   p.def+=4;
+   p.defenseBoost=2;
+   log(`${p.name} усилил защиту.`);
+  }
+  spend(p,s);
+  finishAction();
+  return;
  }
- else{
+
+ if(s.target==="enemy"){
   let damage=s.damage;
   if(s.id==="charge"){
-   p.x=e.x+(p.x<e.x?-1:p.x>e.x?1:0);
-   p.y=e.y+(p.y<e.y?-1:p.y>e.y?1:0);
+   const dx=Math.sign(e.x-p.x),dy=Math.sign(e.y-p.y);
+   const candidates=[
+    {x:e.x-dx,y:e.y},
+    {x:e.x,y:e.y-dy},
+    {x:e.x-dx,y:e.y-dy}
+   ];
+   const spot=candidates.find(a=>inBounds(a.x,a.y)&&!occupied(a.x,a.y)&&distance(p,a)<=3);
+   if(spot){p.x=spot.x;p.y=spot.y;}
   }
-  if(s.id==="hack"){
-   e.def=Math.max(0,e.def-3);
-  }
-  if(s.id==="slow"){
-   e.slow=2;
-  }
-  if(s.id==="fire"){
-   e.burn=2;
-  }
-  if(s.id==="drain"){
-   p.hp=Math.min(p.maxHp,p.hp+12);
-  }
-  damageEnemy(e,damage);
-  log(`${p.name} использовал «${s.name}» и нанёс ${damage} урона.`);
+  damageUnit(e,damage);
+  if(s.effect==="burn")e.burn=2;
+  if(s.effect==="slow")e.slow=2;
+  if(s.effect==="stun")e.stun=1;
+  if(s.effect==="weaken")e.def=Math.max(0,e.def-3);
+  if(s.id==="hack")log(`${e.name} потерял 3 защиты.`);
+  log(`${p.name} использовал «${s.name}»: ${damage} урона.`);
+  spend(p,s);
+  finishAction();
+  return;
  }
+}
+
+function message(t){
+ document.getElementById("message").textContent=t;
+}
+
+function spend(p,s){
+ p.ap-=s.cost;
+ p.cooldowns[s.id]=s.cd;
+}
+
+function finishAction(){
  selectedAbility=null;
  moving=false;
  checkWinner();
  render();
 }
 
-function damageEnemy(e,damage){
- let reduced=Math.max(0,damage-e.def);
- let absorbed=Math.min(e.shield,reduced);
- e.shield-=absorbed;
- reduced-=absorbed;
- e.hp=Math.max(0,e.hp-reduced);
+function damageUnit(target,amount){
+ let damage=Math.max(0,amount-target.def);
+ const absorbed=Math.min(target.shield||0,damage);
+ target.shield-=absorbed;
+ damage-=absorbed;
+ target.hp=Math.max(0,target.hp-damage);
 }
 
-function checkMine(){
- const i=mines.findIndex(m=>m.x===current().x&&m.y===current().y&&m.owner!==turn);
+function findFreeNear(p){
+ const options=[
+  {x:p.x+1,y:p.y},{x:p.x-1,y:p.y},
+  {x:p.x,y:p.y+1},{x:p.x,y:p.y-1},
+  {x:p.x+1,y:p.y+1},{x:p.x-1,y:p.y-1},
+  {x:p.x+1,y:p.y-1},{x:p.x-1,y:p.y+1}
+ ];
+ return options.find(a=>inBounds(a.x,a.y)&&!occupied(a.x,a.y))||null;
+}
+
+function createSummon(type,owner,x,y){
+ const base=summonTypes[type];
+ summons.push({
+  id:nextSummonId++,type,owner,x,y,
+  name:base.name,icon:base.icon,
+  hp:base.hp,maxHp:base.hp,def:base.def,
+  damage:base.damage,range:base.range,step:base.step
+ });
+}
+
+function triggerMine(p){
+ const i=mines.findIndex(m=>m.x===p.x&&m.y===p.y&&m.owner!==turn);
  if(i>=0){
-  damageEnemy(current(),mines[i].damage);
-  log("Боец наступил на мину!");
+  const m=mines[i];
+  damageUnit(p,m.damage);
   mines.splice(i,1);
-  checkWinner();
+  log(`${p.name} наступил на мину и получил урон.`);
  }
 }
 
+function moveSummon(s){
+ const target=players[1-s.owner];
+ if(distance(s,target)<=s.range)return false;
+ const directions=[
+  {x:Math.sign(target.x-s.x),y:0},
+  {x:0,y:Math.sign(target.y-s.y)},
+  {x:Math.sign(target.x-s.x),y:Math.sign(target.y-s.y)},
+  {x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}
+ ];
+ let moved=false;
+ for(let step=0;step<s.step;step++){
+  let options=directions.map(d=>({x:s.x+d.x,y:s.y+d.y}))
+   .filter(a=>inBounds(a.x,a.y)&&!occupied(a.x,a.y,s.id));
+  options.sort((a,b)=>distance(a,target)-distance(b,target));
+  if(options.length&&distance(options[0],target)<distance(s,target)){
+   s.x=options[0].x;s.y=options[0].y;moved=true;
+  }else break;
+ }
+ return moved;
+}
+
+function summonTurn(owner){
+ const list=summons.filter(s=>s.owner===owner);
+ list.forEach(s=>{
+  if(s.hp<=0)return;
+  const target=players[1-owner];
+  if(distance(s,target)<=s.range){
+   damageUnit(target,s.damage);
+   log(`${s.name} атакует противника: ${s.damage} урона.`);
+  }else{
+   moveSummon(s);
+   if(distance(s,target)<=s.range){
+    damageUnit(target,s.damage);
+    log(`${s.name} приблизился и атаковал: ${s.damage} урона.`);
+   }else{
+    log(`${s.name} переместился по полю.`);
+   }
+  }
+ });
+ checkWinner();
+}
+
+function removeDeadSummons(){
+ const dead=summons.filter(s=>s.hp<=0);
+ dead.forEach(s=>log(`${s.name} уничтожен.`));
+ summons=summons.filter(s=>s.hp>0);
+}
+
+document.getElementById("endTurn").onclick=endTurn;
+
+function endTurn(){
+ if(gameOver)return;
+ const p=current();
+ summonTurn(turn);
+ if(gameOver)return;
+
+ if(p.burn>0){
+  p.hp=Math.max(0,p.hp-5);
+  p.burn--;
+  log(`${p.name} получает 5 урона от горения.`);
+ }
+ if(p.hp<=0){checkWinner();return;}
+
+ if(p.defenseBoost>0){
+  p.defenseBoost--;
+  if(p.defenseBoost===0)p.def=p.baseDef;
+ }
+
+ Object.keys(p.cooldowns).forEach(k=>{
+  if(p.cooldowns[k]>0)p.cooldowns[k]--;
+ });
+
+ removeDeadSummons();
+ turn=1-turn;
+ const next=current();
+ next.ap=MAX_AP;
+
+ if(next.slow>0){
+  next.ap=3;
+  next.slow--;
+  log(`${next.name} замедлен: только 3 ОД.`);
+ }
+ if(next.stun>0){
+  next.ap=0;
+  next.stun--;
+  log(`${next.name} оглушён и пропускает действия.`);
+ }
+ selectedAbility=null;
+ moving=false;
+ message("");
+ render();
+ checkWinner();
+}
+
 function checkWinner(){
+ if(gameOver)return;
  if(players[0].hp<=0||players[1].hp<=0){
   gameOver=true;
   const winner=players[0].hp>0?1:2;
@@ -495,42 +649,6 @@ function checkWinner(){
   document.getElementById("winner").textContent=`🏆 Победил игрок ${winner}!`;
  }
 }
-
-document.getElementById("endTurn").onclick=endTurn;
-
-function endTurn(){
- if(gameOver)return;
- const p=current();
- if(p.drone>0){
-  damageEnemy(enemy(),10);
-  p.drone--;
-  log("Боевой дрон нанёс 10 урона.");
- }
- if(p.burn>0){
-  p.hp=Math.max(0,p.hp-5);
-  p.burn--;
-  log(`${p.name} получает 5 урона от горения.`);
- }
- if(p.hp<=0){checkWinner();return;}
- p.def=p.baseDef;
- Object.keys(p.cooldowns).forEach(k=>{
-  if(p.cooldowns[k]>0)p.cooldowns[k]--;
- });
- turn=1-turn;
- const next=current();
- next.ap=5;
- if(next.slow>0){
-  next.ap=3;
-  next.slow--;
-  log(`${next.name} замедлен и получает только 3 ОД.`);
- }
- selectedAbility=null;
- moving=false;
- document.getElementById("message").textContent="";
- checkWinner();
- render();
-}
-
 </script>
 </body>
 </html>
